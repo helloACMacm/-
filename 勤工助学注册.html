@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册</title>
+    <style>
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            /* background-color: skyblue; */
+            background-image: url(./办公.jpg);
+        }
+        .main {
+            width: 800px;
+            height: 550px;
+            /* border: 1px solid gray; */
+            background-color:transparent;
+            margin:150px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .main div{
+            width: 400px;
+            height: 40px;
+            line-height: 40px;
+            margin: 3px auto;
+            font-size: 16px;
+            text-align: left;
+            /* color: white; */
+            /* border: 1px solid gray; */
+        }
+        #but {
+            display: block;
+            margin: auto;
+        }
+        #but:hover {
+            background-color: darkorange; 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+        }
+        img {
+            display: block;
+            width: 290px;
+            height: 100px;
+            margin: auto;
+            background-color: transparent;
+        }
+        input {
+            color: white;
+        }
+        input::placeholder {
+            color:beige;
+        }
+    </style>
+    <script>
+       function judge(){
+            flag=true;
+            uname=document.getElementById("username").value;
+            unamereg=/^[a-zA-Z]{2,6}$/;
+            if(!unamereg.test(uname)){
+                alert("姓名输入有误");
+                flag=false;
+            }
+            unum=document.getElementById("usernum").value;
+            unumreg=/^[0-9]{6,18}$/
+            if(!unumreg.test(unum)){
+                alert("学号输入有误");
+                flag=false;
+            }
+            uphnum=document.getElementById("userphnum").value;
+            uphnumreg=/^[1]{1}[0-9]{10}$/
+            if(!uphnumreg.test(uphnum)){
+                alert("电话号输入不合法")
+                flag=false;
+            }
+            ujob=document.getElementById("userjob").value
+            ujobreg=/^[a-zA-Z]{2,20}$/
+            if(!ujobreg.test(ujob)){
+                alert("专业输入不合法")
+                flag=false;
+            }
+            usfz=document.getElementById("usersfz").value;
+            usfzreg=/^[0-9]{6}$/
+            if(!usfzreg.test(usfz)){
+                alert("验证码输入错误")
+                flag=false;
+            }
+            upsw1=document.getElementById("userpsw1").value;
+            upsw1reg=/^[a-zA-Z0-9]{6,30}$/
+            if(!upsw1reg.test(upsw1)){
+                alert("密码输入不合法");
+                flag=false;
+            }
+            upsw2=document.getElementById("userpsw2").value;
+            upsw2reg=/^[a-zA-Z0-9]{6,30}$/
+            if(upsw2!=upsw1){
+                alert("两次密码输入不同");
+                flag=false;
+            }
+            else if(!upsw2reg.test(upsw2)){
+                alert("密码输入不合法");
+                flag=false;
+            }
+            agree=document.getElementById("ch");
+            if(agree.checked==false){
+                alert("必须同意协议");
+                flag=false;
+            }
+            return flag;
+       }
+    </script>
+</head>
+<body>
+    <form action="勤工助学登录.html" onsubmit="return judge()">
+        <div class="main">
+        <!-- <img src="./nuc.jpeg"> -->
+        <h1>勤工助学系统注册</h1>
+        <div>
+            姓名:
+            <input type="text" style="width:350px;height: 25px;background-color: transparent;border: 1px solid gray" id="username" placeholder="请输入你的姓名">
+        </div>
+        <div>
+            学号:
+            <input type="text" style="width:350px;height: 25px;background-color: transparent;border: 1px solid gray;" id="usernum" placeholder="请输入6-18位数字">
+        </div>
+         <div>
+            专业:
+            <input type="text" style="width:350px;height: 25px;background-color: transparent;border: 1px solid gray;" id="userjob" placeholder="请输入你的专业">
+        </div>
+        <div class="d">
+            手机号码:
+            <input type="text" style="width:320px;height: 25px;background-color: transparent;border: 1px solid gray;" id="userphnum" placeholder="请输入11位数字">
+        </div>
+        <div class="d">
+            验证码:
+            <input type="text" style="width:336px;height: 25px;background-color: transparent;border: 1px solid gray;" id="usersfz" placeholder="请输入6位数字">
+        </div>
+        <div>
+            登&nbsp;&nbsp;录&nbsp;&nbsp;密&nbsp;&nbsp;码:
+            <input type="password" style="width:300px;height: 25px;background-color: transparent;border: 1px solid gray;" id="userpsw1" placeholder="请输入6-30位数字/字母">
+        </div>
+        <div>
+            确认登录密码:
+            <input type="password" style="width:290px;height: 25px;background-color: transparent;border: 1px solid gray;" id="userpsw2" placeholder="请再次输入密码">
+        </div>
+        <label><input type="checkbox" id="ch">
+        <a href="#" target="_self">《勤工助学员工协议》</a>我已阅读并同意该协议</label>
+        <input type="submit" value="注册" id="but" style="display: block; margin: auto;width: 200px;height: 50px;color: white;background-color: orange;cursor: pointer;border-radius: 5px;border: none;">
+    </div>
+    </form>
+</body>
+</html>0

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/js/bootstrap.bundle.min.js"></script>
+    <title>岗位下架</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        body {
+            background-color: #e9ecef;
+            padding-bottom: 50px;
+        }
+        .d1 {
+            width: 100%;
+            height: 70px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 70px;
+            font-size: 26px;
+        }
+        .d2 {
+            width: 100%;
+            height: 40px;
+            background-color: aliceblue;
+            display: flex;
+            line-height: 40px;
+            font-size: 16px;
+            padding: 0 20px;
+        }
+        a {
+            text-decoration: none;
+            color: black;
+            transition: color 0.3s;
+            margin: 0 10px;
+        }
+        a:hover {
+            color: #1976d2;
+            text-decoration: underline;
+        }
+        a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+        .d3 {
+            width: 100%;
+            height: 80px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+        }
+        .d3-content {
+            margin-left: 80px;
+        }
+        .d4 {
+            margin: 20px auto;
+            max-width: 1200px;
+            width: 95%;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+        .search-btn {
+            padding: 0 20px;
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .search-btn:hover {
+            background-color: #1565c0;
+        }
+        .job-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .job-table th, .job-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .job-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .job-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-online {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .status-offline {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .operation-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        .remove-btn {
+            background-color: #f8d7da;
+            color: #dc3545;
+        }
+        .remove-btn:hover {
+            background-color: #f1b0b7;
+        }
+        .restore-btn {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .restore-btn:hover {
+            background-color: #c8e6c9;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            list-style: none;
+        }
+        .pagination li {
+            margin: 0 5px;
+        }
+        .pagination a {
+            display: block;
+            width: 34px;
+            height: 34px;
+            line-height: 34px;
+            text-align: center;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            color: #1976d2;
+            text-decoration: none;
+        }
+        .pagination a.active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="d1">勤工助学管理系统</div>
+    <div class="d2">
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学主页.html">首页</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位发布.html">岗位发布</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位编辑.html">岗位编辑</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位查询.html">岗位查询</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位下架.html" class="active">岗位下架</a>
+    </div>
+    <div class="d3">
+        <div class="d3-content">
+            <h1>岗位下架管理</h1>
+            <p>可对已发布岗位进行下架操作，下架后学生将无法看到该岗位</p>
+        </div>
+    </div>
+    <div class="d4">
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchKeyword" placeholder="输入岗位名称或部门搜索...">
+            <button class="search-btn" onclick="searchJobs()">搜索</button>
+        </div>
+        
+        <table class="job-table">
+            <thead>
+                <tr>
+                    <th>岗位ID</th>
+                    <th>岗位名称</th>
+                    <th>所属部门</th>
+                    <th>工作类型</th>
+                    <th>薪资标准</th>
+                    <th>当前状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="jobList">
+                <!-- 岗位数据将通过JS动态生成 -->
+            </tbody>
+        </table>
+        
+        <ul class="pagination" id="pagination">
+            <!-- 分页将通过JS动态生成 -->
+        </ul>
+    </div>
+
+    <script>
+        // 模拟岗位数据
+        let jobs = [
+            { id: "J001", name: "图书馆借阅区助理", department: "图书馆", type: "工作辅助", salary: "15元/小时", status: "online" },
+            { id: "J002", name: "实验室设备维护员", department: "实验室", type: "工作辅助", salary: "18元/小时", status: "online" },
+            { id: "J003", name: "办公室文档整理员", department: "办公室", type: "工作辅助", salary: "12元/小时", status: "online" },
+            { id: "J004", name: "宿舍公共区域保洁", department: "宿舍管理中心", type: "卫生清理", salary: "10元/小时", status: "online" },
+            { id: "J005", name: "校园活动协助", department: "办公室", type: "任务代理", salary: "18元/小时", status: "online" },
+            { id: "J006", name: "电子阅览室管理员", department: "图书馆", type: "工作辅助", salary: "14元/小时", status: "offline" },
+            { id: "J007", name: "实验室卫生清理", department: "实验室", type: "卫生清理", salary: "11元/小时", status: "online" },
+            { id: "J008", name: "新生报道引导员", department: "办公室", type: "任务代理", salary: "10元/小时", status: "offline" }
+        ];
+
+        // 分页参数
+        let currentPage = 1;
+        const pageSize = 5;
+        let filteredJobs = [...jobs];
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            renderJobList();
+            renderPagination();
+        };
+
+        // 渲染岗位列表
+        function renderJobList() {
+            const jobListElement = document.getElementById("jobList");
+            jobListElement.innerHTML = "";
+
+            // 计算分页范围
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, filteredJobs.length);
+            const currentJobs = filteredJobs.slice(startIndex, endIndex);
+
+            // 生成表格行
+            currentJobs.forEach(job => {
+                const row = document.createElement("tr");
+                const statusText = job.status === "online" ? "已上线" : "已下架";
+                const statusClass = job.status === "online" ? "status-online" : "status-offline";
+                const buttonText = job.status === "online" ? "下架" : "恢复上线";
+                const buttonClass = job.status === "online" ? "remove-btn" : "restore-btn";
+                const buttonAction = job.status === "online" ? `removeJob('${job.id}')` : `restoreJob('${job.id}')`;
+
+                row.innerHTML = `
+                    <td>${job.id}</td>
+                    <td>${job.name}</td>
+                    <td>${job.department}</td>
+                    <td>${job.type}</td>
+                    <td>${job.salary}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="operation-btn ${buttonClass}" onclick="${buttonAction}">${buttonText}</button>
+                    </td>
+                `;
+                jobListElement.appendChild(row);
+            });
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const paginationElement = document.getElementById("pagination");
+            paginationElement.innerHTML = "";
+
+            const totalPages = Math.ceil(filteredJobs.length / pageSize);
+
+            // 生成页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement("li");
+                const a = document.createElement("a");
+                a.href = "#";
+                a.textContent = i;
+                if (i === currentPage) {
+                    a.classList.add("active");
+                }
+                a.onclick = function(e) {
+                    e.preventDefault();
+                    currentPage = i;
+                    renderJobList();
+                    renderPagination();
+                };
+                li.appendChild(a);
+                paginationElement.appendChild(li);
+            }
+        }
+
+        // 搜索岗位
+        function searchJobs() {
+            const keyword = document.getElementById("searchKeyword").value.toLowerCase().trim();
+            filteredJobs = jobs.filter(job => 
+                job.name.toLowerCase().includes(keyword) || 
+                job.department.toLowerCase().includes(keyword)
+            );
+            currentPage = 1;
+            renderJobList();
+            renderPagination();
+        }
+
+        // 下架岗位
+        function removeJob(id) {
+            const job = jobs.find(j => j.id === id);
+            if (job && confirm(`确定要将"${job.name}"下架吗？下架后学生将无法看到该岗位。`)) {
+                job.status = "offline";
+                renderJobList();
+                alert(`岗位"${job.name}"已成功下架`);
+            }
+        }
+
+        // 恢复岗位上线
+        function restoreJob(id) {
+            const job = jobs.find(j => j.id === id);
+            if (job && confirm(`确定要将"${job.name}"恢复上线吗？`)) {
+                job.status = "online";
+                renderJobList();
+                alert(`岗位"${job.name}"已恢复上线`);
+            }
+        }
+    </script>
+</body>
+</html>

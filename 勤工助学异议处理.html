@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>薪资异议处理 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 36px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 12px;
+            font-size: 14px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 i {
+            margin-right: 8px;
+            color: #1976d2;
+        }
+
+        /* 角色切换 */
+        .role-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .role-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .role-btn.active {
+            border-color: #1976d2;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+        /* 状态标签 */
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending { background-color: #fff8e1; color: #ff8f00; } /* 待核实 */
+        .status-rejected { background-color: #f8d7da; color: #721c24; } /* 已驳回 */
+        .status-arbitration { background-color: #e3f2fd; color: #1976d2; } /* 待仲裁 */
+        .status-completed { background-color: #e8f5e9; color: #2e7d32; } /* 已完成 */
+
+        /* 学生提交表单 */
+        .appeal-form {
+            display: none;
+            gap: 15px;
+            flex-direction: column;
+        }
+
+        .appeal-form.show {
+            display: flex;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .form-control {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary { background-color: #1976d2; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+
+        /* 异议列表表格 */
+        .appeal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .appeal-table th, .appeal-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .appeal-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        /* 详情弹窗 */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .detail-section {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .detail-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .detail-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .detail-content {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            font-size: 13px;
+            background-color: #28a745;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学薪资核算.html">薪资核算</a>
+        <a href="./勤工助学查看明细.html">查看明细</a>
+        <a href="./勤工助学发放通知.html">发放通知</a>
+        <a href="./勤工助学异议处理.html" class="active">异议处理</a>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h3><i class="fas fa-exclamation-circle"></i> 薪资异议处理</h3>
+            
+            <!-- 角色切换 -->
+            <div class="role-switch">
+                <button class="role-btn active" onclick="switchRole('student')">学生（提交异议）</button>
+                <button class="role-btn" onclick="switchRole('unit')">单位（核实异议）</button>
+                <button class="role-btn" onclick="switchRole('admin')">管理员（仲裁争议）</button>
+            </div>
+
+            <!-- 学生：异议提交表单 -->
+            <div class="appeal-form show" id="studentForm">
+                <div class="form-group">
+                    <label for="appealMonth">异议月份</label>
+                    <input type="month" id="appealMonth" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="salaryAmount">核算金额（元）</label>
+                    <input type="number" id="salaryAmount" class="form-control" step="0.01" placeholder="如：630.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="appealReason">异议原因</label>
+                    <textarea class="form-control" id="appealReason" placeholder="请详细描述异议内容，如：9月15日工作2小时未计入薪资..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="appealProof">凭证上传（可选）</label>
+                    <input type="file" id="appealProof" class="form-control" accept="image/*,application/pdf">
+                    <small style="color:#666; font-size:12px;">支持图片或PDF格式，最多10MB</small>
+                </div>
+                <button class="btn btn-primary" onclick="submitAppeal()">提交异议申诉</button>
+            </div>
+
+            <!-- 单位：异议核实列表 -->
+            <div id="unitList" style="display: none;">
+                <h4 style="font-size:14px; margin-bottom:10px; color:#2c3e50;">待核实异议（共2条）</h4>
+                <table class="appeal-table">
+                    <thead>
+                        <tr>
+                            <th>学生姓名</th>
+                            <th>异议月份</th>
+                            <th>核算金额</th>
+                            <th>提交时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>张三</td>
+                            <td>2025年09月</td>
+                            <td>¥630.00</td>
+                            <td>2025-10-08 14:30</td>
+                            <td><span class="status-tag status-pending">待核实</span></td>
+                            <td><button class="btn btn-secondary" onclick="showUnitDetail()">核实处理</button></td>
+                        </tr>
+                        <tr>
+                            <td>李四</td>
+                            <td>2025年09月</td>
+                            <td>¥560.00</td>
+                            <td>2025-10-09 09:15</td>
+                            <td><span class="status-tag status-pending">待核实</span></td>
+                            <td><button class="btn btn-secondary" onclick="showUnitDetail()">核实处理</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 管理员：仲裁列表 -->
+            <div id="adminList" style="display: none;">
+                <h4 style="font-size:14px; margin-bottom:10px; color:#2c3e50;">待仲裁争议（共1条）</h4>
+                <table class="appeal-table">
+                    <thead>
+                        <tr>
+                            <th>学生姓名</th>
+                            <th>异议月份</th>
+                            <th>单位意见</th>
+                            <th>提交时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>张三</td>
+                            <td>2025年09月</td>
+                            <td>驳回（异议不成立）</td>
+                            <td>2025-10-09 16:40</td>
+                            <td><span class="status-tag status-arbitration">待仲裁</span></td>
+                            <td><button class="btn btn-secondary" onclick="showAdminDetail()">仲裁处理</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 单位核实详情弹窗 -->
+    <div class="detail-modal" id="unitModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('unitModal')">&times;</span>
+            <h3 style="margin-bottom:15px;">异议核实详情</h3>
+            
+            <div class="detail-section">
+                <div class="detail-title">基本信息</div>
+                <div class="detail-content">
+                    <p>学生姓名：张三</p>
+                    <p>异议月份：2025年09月</p>
+                    <p>核算金额：¥630.00</p>
+                    <p>提交时间：2025-10-08 14:30</p>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">学生异议内容</div>
+                <div class="detail-content">
+                    9月15日我实际工作2小时（签到08:32，签退10:32），但薪资明细中未计入该天薪资，申请重新核算。
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">凭证预览</div>
+                <div class="detail-content">
+                    <img src="https://via.placeholder.com/300x150?text=打卡记录凭证" alt="打卡凭证" style="max-width:100%; border-radius:4px;">
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">核实处理</div>
+                <div class="form-group">
+                    <label for="unitOpinion">单位意见</label>
+                    <textarea class="form-control" id="unitOpinion" placeholder="请填写核实结果及意见..."></textarea>
+                </div>
+                <div style="display: flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-success" onclick="unitApprove()">核实通过（重新核算）</button>
+                    <button class="btn btn-danger" onclick="unitReject()">驳回（需仲裁）</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员仲裁详情弹窗 -->
+    <div class="detail-modal" id="adminModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+            <h3 style="margin-bottom:15px;">争议仲裁详情</h3>
+            
+            <div class="detail-section">
+                <div class="detail-title">基本信息</div>
+                <div class="detail-content">
+                    <p>学生姓名：张三</p>
+                    <p>异议月份：2025年09月</p>
+                    <p>核算金额：¥630.00</p>
+                    <p>争议提交时间：2025-10-09 16:40</p>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">学生异议内容</div>
+                <div class="detail-content">
+                    9月15日我实际工作2小时（签到08:32，签退10:32），但薪资明细中未计入该天薪资，申请重新核算。
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">单位核实意见</div>
+                <div class="detail-content">
+                    经核实，9月15日系统故障导致打卡记录未同步，异议成立，但因本月薪资已提交财务，无法修改，故驳回学生申请。
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">仲裁处理</div>
+                <div class="form-group">
+                    <label for="adminOpinion">仲裁意见</label>
+                    <textarea class="form-control" id="adminOpinion" placeholder="请填写仲裁结果及理由..."></textarea>
+                </div>
+                <div style="display: flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-success" onclick="adminApprove()">仲裁通过（次月补算）</button>
+                    <button class="btn btn-danger" onclick="adminReject()">仲裁驳回（维持单位意见）</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 当前角色（默认学生）
+        let currentRole = 'student';
+
+        // 角色切换
+        function switchRole(role) {
+            currentRole = role;
+            // 切换按钮状态
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.role-btn[onclick="switchRole('${role}')"]`).classList.add('active');
+            
+            // 切换内容区域
+            document.getElementById('studentForm').classList.remove('show');
+            document.getElementById('unitList').style.display = 'none';
+            document.getElementById('adminList').style.display = 'none';
+            
+            if (role === 'student') {
+                document.getElementById('studentForm').classList.add('show');
+            } else if (role === 'unit') {
+                document.getElementById('unitList').style.display = 'block';
+            } else if (role === 'admin') {
+                document.getElementById('adminList').style.display = 'block';
+            }
+        }
+
+        // 学生提交异议
+        function submitAppeal() {
+            const month = document.getElementById('appealMonth').value;
+            const amount = document.getElementById('salaryAmount').value;
+            const reason = document.getElementById('appealReason').value;
+            
+            if (!month || !amount || !reason) {
+                showToast('请填写完整异议信息');
+                return;
+            }
+            
+            // 模拟提交成功
+            showToast('异议申诉提交成功，等待单位核实');
+            // 重置表单
+            document.getElementById('appealForm').reset();
+        }
+
+        // 单位查看详情
+        function showUnitDetail() {
+            document.getElementById('unitModal').style.display = 'flex';
+        }
+
+        // 管理员查看详情
+        function showAdminDetail() {
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // 单位：核实通过
+        function unitApprove() {
+            const opinion = document.getElementById('unitOpinion').value;
+            if (!opinion) {
+                showToast('请填写核实意见');
+                return;
+            }
+            closeModal('unitModal');
+            showToast('核实通过，已发起重新核算');
+        }
+
+        // 单位：驳回（需仲裁）
+        function unitReject() {
+            const opinion = document.getElementById('unitOpinion').value;
+            if (!opinion) {
+                showToast('请填写核实意见');
+                return;
+            }
+            closeModal('unitModal');
+            showToast('已驳回，争议提交至管理员仲裁');
+        }
+
+        // 管理员：仲裁通过
+        function adminApprove() {
+            const opinion = document.getElementById('adminOpinion').value;
+            if (!opinion) {
+                showToast('请填写仲裁意见');
+                return;
+            }
+            closeModal('adminModal');
+            showToast('仲裁通过，已通知单位次月补算');
+        }
+
+        // 管理员：仲裁驳回
+        function adminReject() {
+            const opinion = document.getElementById('adminOpinion').value;
+            if (!opinion) {
+                showToast('请填写仲裁意见');
+                return;
+            }
+            closeModal('adminModal');
+            showToast('仲裁驳回，维持单位意见');
+        }
+
+        // 提示框
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 初始化：默认选中当前月
+        window.onload = function() {
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}`;
+            document.getElementById('appealMonth').value = currentMonth;
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/js/bootstrap.bundle.min.js"></script>
+    <title>身份认证</title>
+</head>
+    <script>
+      function judge() {
+        let flag = true;
+        let uname = document.getElementById("username").value;
+        let unamereg = /^[a-zA-Z]{2,6}$/;
+        if (!unamereg.test(uname)) {
+            alert("姓名输入有误");
+            flag = false;
+        }
+        let uphnum = document.getElementById("userphnum").value;
+        let uphnumreg = /^[1]{1}[0-9]{10}$/;
+        if (!uphnumreg.test(uphnum)) {
+            alert("请输入11位手机号");
+            flag = false;
+        }
+        let usfz = document.getElementById("usersfz").value;
+        let usfzreg = /^[0-9]{18}$/;
+        if (!usfzreg.test(usfz)) {
+            alert("请输入18位身份证号");
+            flag = false;
+        }
+        let agree = document.getElementById("ch");
+        if (agree.checked == false) {
+            alert("必须同意守则");
+            flag = false;
+        }
+        let idCardFront = document.getElementById("idCardFront").value;
+        let idCardBack = document.getElementById("idCardBack").value;
+        let studentProof = document.getElementById("studentProof").value;
+        if (!idCardFront || !idCardBack || !studentProof) {
+            alert("请上传身份证正反面照片及学籍证明");
+            flag = false;
+        }
+        return flag;
+    }
+    </script>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body{
+        background-image: url(./工作台.jpg);
+        color:aqua;
+    }
+    .d1 {
+        width: 100%;
+        height: 50px;
+        background-color: skyblue;
+        color: white;
+        text-align: center;
+        line-height: 50px;
+        font-size: 25px;
+        font-weight: 700;
+    }
+    .d2 {
+        margin: auto;
+        border: 1px solid gray;
+        width: 500px;
+        height: 845px;
+    }
+    .d2 img {
+        display: block;
+        width: 500px;
+        height: auto;
+    }
+    .d2 div {
+        margin:10px auto;
+        width: 280px;
+        height: 40px;
+        line-height: 40px;
+        /* border: 1px solid gray; */
+    }
+    input {
+        background-color: transparent;
+    }
+</style>
+<body>
+    <form action="./勤工助学主页.html" onsubmit="return judge()">
+        <div class="d1">学生身份认证</div>
+        <div class="d2">
+            <img src="./中北大学图标.jpg" style="opacity: 70%;">
+            <div style="border: none;"></div>
+            <div>学生姓名:
+                <input type="text" style="height: 30px;width: 205px;" id="username">
+            </div>
+            <div>手机号:
+                <input type="text" style="height: 30px;width: 220px;" id="userphnum">
+            </div>
+            <div>身份证号:
+                <input type="text" style="height: 30px;width: 205px;" id="usersfz">
+            </div>
+            <div>请上传身份证正反照片:</div>
+            <div><input type="file"  id="idCardFront"></div><div><input type="file" id="idCardBack"></div>
+            <div>请上传学籍证明（录取通知书）:</div>
+            <div><input type="file" id="studentProof"></div>
+            <div style="width: 300px;"><input type="checkbox" id="ch">我已阅读并遵守<a href="#" style="color: blue;">《勤工助学认证守则》</a></div>
+            <div style="display: flex;justify-content: space-between;border: none;">
+                <button type="submit" class="tnd btn-info" style="width: 100px;border-radius: 5px;border: none;">提交</button>
+                <button type="button" class="tnd btn-danger" onclick="window.location.href='勤工助学主页.html'" style="width: 100px;border-radius: 5px;border: none;">退出</button>
+            </div>
+        </div>
+    </form>
+</body>
+</html>

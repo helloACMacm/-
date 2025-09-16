@@ -1,0 +1,730 @@
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@4.3.0/dist/echarts.min.js"></script>
+    <title>中北大学勤工助学网</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .main {
+            width: 1705px;
+            height: 895px;
+            margin: auto;
+            border: 1px solid gray;
+            display: flex;
+            flex-direction: column; 
+        }
+        .d1 {
+            width: 100%;
+            height: 60px;
+            background-color: skyblue;
+            text-align: center;
+            color: white;
+            line-height: 60px;
+            font-size: 25px;
+            font-weight: 700;
+        }
+        .content-box {
+            display: flex; 
+            flex: 1; 
+        }
+        .d2 {
+            width: 250px;
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+            background-color: #333;
+            border: 1px solid black;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .d3{
+            width: 250px;
+            height: 70px;
+            background-color: gray;
+            line-height: 70px;
+            display: flex;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 6px;
+            justify-content: center;
+        }
+        .d3 img {
+            width: 50px;
+            height: 50px;
+            margin-right: 10px;
+        }
+        .d3:hover {
+            background-color:aquamarine;
+            color: black;
+        }
+        .d4 {
+            flex: 1; 
+            height: 100%;
+        }
+        .menu-title {
+            width: 250px;
+            height: 70px;
+            background-color: gray;
+            line-height: 70px;
+            display: flex;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 6px;
+            padding: 0 15px;
+        }
+        .menu-title:hover {
+            background-color: aquamarine;
+            color: black;
+        }
+        .sub-menu {
+            display: none;
+            flex-direction: column;
+            background-color: #f5f5f5;
+            margin-bottom: 3px;
+        }
+        .sub-menu a {
+            height: 45px;
+            line-height: 45px;
+            padding-left: 40px;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+        }
+        .sub-menu a:hover {
+            background-color: #e0e0e0;
+        }
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <div class="d1">中北大学勤工助学网</div>
+        <div class="content-box">
+            <div class="d2">
+                <a href="./勤工助学主页.html">
+                    <div class="d3">
+                        <img src="./校徽.jpg" alt="校徽">
+                        <span>中北大学勤工助学系统</span>
+                    </div>
+                </a>
+                <div class="menu-title" onclick="toggleMenu(this)">学生管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学注册.html">学生注册</a >
+                    <a href="./勤工助学登录.html">账号登录</a >
+                    <a href="./勤工助学信息修改.html">信息修改</a >
+                    <a href="勤工助学身份认证.html">身份认证</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">岗位管理</div>
+                <div class="sub-menu">
+                    <a href="#">岗位发布</a >
+                    <a href="#">岗位编辑</a >
+                    <a href="#">岗位查询</a >
+                    <a href="#">岗位下架</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">申请管理</div>
+                <div class="sub-menu">
+                    <a href="#">提交申请</a >
+                    <a href="#">撤回申请</a >
+                    <a href="#">查看申请</a >
+                    <a href="#">跟踪状态</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">考勤管理</div>
+                <div class="sub-menu">
+                    <a href="#">签到打卡</a >
+                    <a href="#">签退打卡</a >
+                    <a href="#">异常申诉</a >
+                    <a href="#">记录导出</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">薪资管理</div>
+                <div class="sub-menu">
+                    <a href="#">薪资核算</a >
+                    <a href="#">查看明细</a >
+                    <a href="#">发放通知</a >
+                    <a href="#">异议处理</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">消息通知</div>
+                <div class="sub-menu">
+                    <a href="#">公告推送</a >
+                    <a href="#">消息提醒</a >
+                    <a href="#">已读标记</a >
+                    <a href="#">历史查询</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">数据统计</div>
+                <div class="sub-menu">
+                    <a href="#">供需统计</a >
+                    <a href="#">考勤统计</a >
+                    <a href="#">薪资统计</a >
+                    <a href="#">活跃统计</a >
+                </div>
+            </div>
+            <div class="d4">
+                <div id="mydiv" style="width: 600px;height: 400px;"></div>
+                <div id="m" style="width: 600px;height:400px;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleMenu(titleElement) {
+            const subMenu = titleElement.nextElementSibling;
+            subMenu.style.display = subMenu.style.display === 'flex' ? 'none' : 'flex';
+        }
+        var myChart = echarts.init(document.getElementById('m'));
+        myChart.setOption({
+            series : [
+                {
+                    name: '人数分配',
+                    type: 'pie',    // 设置图表类型为饼图
+                    radius: '65%',  // 饼图的半径，外半径为可视区尺寸（容器高宽中较小一项）的 55% 长度。
+                    data:[          // 数据数组，name 为数据项名称，value 为数据项值
+                        {value:2029, name:'大一'},
+                        {value:1163, name:'大二'},
+                        {value:873, name:'大三'},
+                        {value:335, name:'大四'},
+                        {value:1016, name:'研究生'}
+                    ]
+                }
+            ]
+        })
+        mycharts=echarts.init(document.getElementById("mydiv"));
+        option={
+            title:{
+                text:'岗位人数统计',
+                subtext:'2025年9月',
+                left:'center'
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'shadow'
+                }
+            },
+            xAxis:{
+                data:['卫生队','清洁队','保洁队','教室清洁队']
+            },
+            yAxis:{},
+            series:[
+                {
+                    name:'人数',
+                    type:'bar',
+                    data:[1590,1360,1036,1430]
+                }
+            ]
+       };
+       mycharts.setOption(option);
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@4.3.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>中北大学勤工助学网</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .main {
+            width: 100%;
+            max-width: 1705px;
+            height: 100vh;
+            margin: auto;
+            border: 1px solid gray;
+            display: flex;
+            flex-direction: column; 
+        }
+        .d1 {
+            width: 100%;
+            height: 60px;
+            background-color: #4a90e2;
+            text-align: center;
+            color: white;
+            line-height: 60px;
+            font-size: 25px;
+            font-weight: 700;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .content-box {
+            display: flex; 
+            flex: 1; 
+            overflow: hidden;
+        }
+        .d2 {
+            width: 250px;
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+            background-color: #333;
+            border: 1px solid #222;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        .d3{
+            width: 250px;
+            height: 70px;
+            background-color: #444;
+            line-height: 70px;
+            display: flex;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 6px;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .d3 img {
+            width: 50px;
+            height: 50px;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+        .d3:hover {
+            background-color: #4a90e2;
+            color: white;
+            transform: translateX(5px);
+        }
+        .d4 {
+            flex: 1; 
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f7fa;
+        }
+        .menu-title {
+            width: 250px;
+            height: 70px;
+            background-color: #444;
+            line-height: 70px;
+            display: flex;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 6px;
+            padding: 0 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .menu-title:after {
+            content: "\f078";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            transition: transform 0.3s ease;
+        }
+        .menu-title:hover {
+            background-color: #4a90e2;
+            color: white;
+        }
+        .menu-title.active:after {
+            transform: rotate(180deg);
+        }
+        .sub-menu {
+            display: none;
+            flex-direction: column;
+            background-color: #f5f5f5;
+            margin-bottom: 3px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sub-menu a {
+            height: 45px;
+            line-height: 45px;
+            padding-left: 40px;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            transition: all 0.2s ease;
+        }
+        .sub-menu a:hover {
+            background-color: #e8f4fd;
+            color: #4a90e2;
+            padding-left: 45px;
+        }
+        a {
+            text-decoration: none;
+        }
+        
+        /* 新增公告栏样式 */
+        .announcement {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .announcement-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .announcement-title i {
+            color: #e74c3c;
+            margin-right: 10px;
+        }
+        .announcement-list {
+            list-style: none;
+        }
+        .announcement-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .announcement-item:last-child {
+            border-bottom: none;
+        }
+        .announcement-item:hover {
+            background-color: #f9f9f9;
+            padding-left: 5px;
+        }
+        .announcement-item a {
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .announcement-item a:before {
+            content: "\f0da";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            margin-right: 8px;
+            color: #4a90e2;
+            font-size: 12px;
+        }
+        .announcement-date {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        /* 高频功能快捷入口样式 */
+        .quick-actions {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .quick-actions-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .quick-actions-title i {
+            color: #4a90e2;
+            margin-right: 10px;
+        }
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        .action-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .action-card:hover {
+            background-color: #e8f4fd;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.15);
+            border-color: #d1e4f7;
+        }
+        .action-icon {
+            font-size: 24px;
+            color: #4a90e2;
+            margin-bottom: 8px;
+        }
+        .action-name {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        /* 图表容器样式调整 */
+        .charts-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .chart-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <div class="d1">中北大学勤工助学网</div>
+        <div class="content-box">
+            <div class="d2">
+                <a href="./勤工助学主页.html">
+                    <div class="d3">
+                        <img src="./校徽.jpg" alt="中北大学校徽">
+                        <span>中北大学勤工助学系统</span>
+                    </div>
+                </a>
+                <div class="menu-title" onclick="toggleMenu(this)">学生管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学注册.html">学生注册</a >
+                    <a href="./勤工助学登录.html">账号登录</a >
+                    <a href="./勤工助学信息修改.html">信息修改</a >
+                    <a href="勤工助学身份认证.html">身份认证</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">岗位管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学岗位发布.html">岗位发布</a >
+                    <a href="./勤工助学岗位编辑.html">岗位编辑</a >
+                    <a href="./勤工助学岗位查询.html">岗位查询</a >
+                    <a href="./勤工助学岗位下架.html">岗位下架</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">申请管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学岗位申请.html">岗位申请</a >
+                    <a href="./勤工助学撤回申请.html">撤回申请</a >
+                    <a href="./勤工助学查看申请.html">查看申请</a >
+                    <a href="./勤工助学跟踪状态.html">跟踪状态</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">考勤管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学签到打卡.html">签到打卡</a >
+                    <a href="./勤工助学签退打卡.html">签退打卡</a>
+                    <a href="./勤工助学异常申诉.html">异常申诉</a >
+                    <a href="./勤工助学记录导出.html">记录导出</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">薪资管理</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学薪资核算.html">薪资核算</a >
+                    <a href="./勤工助学查看明细.html">查看明细</a >
+                    <a href="./勤工助学发放通知.html">发放通知</a >
+                    <a href="./勤工助学异议处理.html">异议处理</a >
+                </div>
+                <div class="menu-title" onclick="toggleMenu(this)">数据统计</div>
+                <div class="sub-menu">
+                    <a href="./勤工助学供需统计.html">供需统计</a >
+                    <a href="./勤工助学考勤统计.html">考勤统计</a >
+                    <a href="./勤工助学薪资统计.html">薪资统计</a >
+                    <a href="./勤工助学活跃统计.html">活跃统计</a >
+                </div>
+            </div>
+            <div class="d4">
+                <!-- 新增公告栏 -->
+                <div class="announcement">
+                    <div class="announcement-title">
+                        <i class="fas fa-bullhorn"></i>最新公告
+                    </div>
+                    <ul class="announcement-list">
+                        <li class="announcement-item">
+                            <a href="#">关于2025年秋季学期勤工助学岗位招聘的通知</a>
+                            <span class="announcement-date">2025-09-10</span>
+                        </li>
+                        <li class="announcement-item">
+                            <a href="#">8月份勤工助学薪资发放说明</a>
+                            <span class="announcement-date">2025-09-05</span>
+                        </li>
+                        <li class="announcement-item">
+                            <a href="#">关于开展勤工助学先进个人评选的通知</a>
+                            <span class="announcement-date">2025-09-01</span>
+                        </li>
+                        <li class="announcement-item">
+                            <a href="#">新学期勤工助学岗位申请流程调整通知</a>
+                            <span class="announcement-date">2025-08-28</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 新增高频功能快捷入口 -->
+                <div class="quick-actions">
+                    <div class="quick-actions-title">
+                        <i class="fas fa-rocket"></i>快捷功能
+                    </div>
+                    <div class="actions-grid">
+                        <a href="./勤工助学岗位查询.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="action-name">岗位查询</div>
+                        </a>
+                        <a href="./勤工助学岗位申请.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="action-name">岗位申请</div>
+                        </a>
+                        <a href="./勤工助学签到打卡.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="action-name">签到打卡</div>
+                        </a>
+                        <a href="./勤工助学签退打卡.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="action-name">签退打卡</div>
+                        </a>
+                        <a href="./勤工助学查看明细.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="action-name">薪资明细</div>
+                        </a>
+                        <a href="./勤工助学信息修改.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-user-edit"></i>
+                            </div>
+                            <div class="action-name">信息修改</div>
+                        </a>
+                        <a href="./勤工助学查看申请.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-list-alt"></i>
+                            </div>
+                            <div class="action-name">申请记录</div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 图表区域 -->
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <div id="mydiv" style="width: 600px;height: 400px;"></div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div id="m" style="width: 600px;height:400px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleMenu(titleElement) {
+            const subMenu = titleElement.nextElementSibling;
+            const isExpanded = subMenu.style.display === 'flex';
+            
+            subMenu.style.display = isExpanded ? 'none' : 'flex';
+            titleElement.classList.toggle('active', !isExpanded);
+        }
+        
+        // 初始化饼图
+        var pieChart = echarts.init(document.getElementById('m'));
+        pieChart.setOption({
+            title: {
+                text: '各年级参与人数',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 10,
+                data: ['大一', '大二', '大三', '大四', '研究生']
+            },
+            series : [
+                {
+                    name: '人数分配',
+                    type: 'pie',
+                    radius: '65%',
+                    center: ['50%', '60%'],
+                    data:[
+                        {value:2029, name:'大一'},
+                        {value:1163, name:'大二'},
+                        {value:873, name:'大三'},
+                        {value:335, name:'大四'},
+                        {value:1016, name:'研究生'}
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }
+            ]
+        });
+        
+        // 初始化柱状图
+        var barChart = echarts.init(document.getElementById("mydiv"));
+        var option = {
+            title:{
+                text:'岗位人数统计',
+                subtext:'2025年9月',
+                left:'center'
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis:{
+                type: 'category',
+                data: ['卫生队','清洁队','保洁队','教室清洁队'],
+                axisTick: {
+                    alignWithLabel: true
+                }
+            },
+            yAxis:{
+                type: 'value',
+                name: '人数'
+            },
+            series:[
+                {
+                    name:'人数',
+                    type:'bar',
+                    barWidth: '60%',
+                    data:[1590,1360,1036,1430],
+                    itemStyle: {
+                        color: function(params) {
+                            var colorList = ['#4a90e2','#5cb85c','#f0ad4e','#d9534f'];
+                            return colorList[params.dataIndex];
+                        }
+                    }
+                }
+            ]
+        };
+        barChart.setOption(option);
+    </script>
+</body>
+</html>

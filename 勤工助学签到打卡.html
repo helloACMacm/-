@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>签到打卡 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 70px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 70px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 40px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 15px;
+            font-size: 16px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .page-title {
+            padding: 20px 30px;
+            background-color: white;
+        }
+
+        .page-title h1 {
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .status-info {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-item {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .status-value {
+            font-weight: 500;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-success { background-color: #e8f5e9; color: #2e7d32; }
+        .status-error { background-color: #f8d7da; color: #721c24; }
+        .status-warning { background-color: #fff8e1; color: #ff8f00; }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .btn-disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success { background-color: #28a745; }
+        .toast.error { background-color: #dc3545; }
+        .toast.warning { background-color: #ffc107; color: #333; }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学签到打卡.html" class="active">签到打卡</a>
+        <a href="./勤工助学签退打卡.html">签退打卡</a>
+        <a href="./勤工助学异常申诉.html">异常申诉</a>
+        <a href="./勤工助学记录导出.html">记录导出</a>
+    </div>
+    
+    <div class="page-title">
+        <h1>签到打卡（每日工作2小时）</h1> <!-- 修改1：标题时长改为2小时 -->
+    </div>
+    
+    <div class="container">
+        <!-- 打卡区域 -->
+        <div class="card">
+            <div class="status-info">
+                <div class="status-item">
+                    <span class="status-label">当前时间</span>
+                    <span class="status-value" id="currentTime">--:--:--</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">工作时段</span>
+                    <!-- 修改2：工作时段改为2小时（示例：08:30-10:30） -->
+                    <span class="status-value" id="workTimeRange">08:30 - 10:30（2小时）</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">签到状态</span>
+                    <span class="status-value" id="signInStatus">
+                        <span class="status-badge status-pending">未签到</span>
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">签退状态</span>
+                    <span class="status-value" id="signOutStatus">
+                        <span class="status-badge status-pending">未签退</span>
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">剩余工作时长</span>
+                    <span class="status-value" id="remainingTime">--:--</span>
+                </div>
+            </div>
+
+            <!-- 验证按钮 -->
+            <div style="margin-bottom: 15px;">
+                <button class="btn btn-primary" id="locationBtn" onclick="checkLocation()">
+                    <i class="fas fa-map-marker-alt"></i> 定位验证
+                </button>
+                <button class="btn btn-disabled" id="faceBtn" onclick="showFaceModal()" disabled>
+                    <i class="fas fa-user-circle"></i> 人脸验证
+                </button>
+            </div>
+
+            <!-- 打卡按钮 -->
+            <div>
+                <button class="btn btn-disabled" id="signInBtn" onclick="signIn()" disabled>
+                    <i class="fas fa-sign-in-alt"></i> 签到
+                </button>
+                <button class="btn btn-disabled" id="signOutBtn" onclick="signOut()" disabled>
+                    <i class="fas fa-sign-out-alt"></i> 签退
+                </button>
+            </div>
+        </div>
+
+        <!-- 打卡记录 -->
+        <div class="card">
+            <h3 style="margin-bottom: 15px;">打卡记录</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>签到时间</th>
+                        <th>签退时间</th>
+                        <th>工作时长</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="recordTable">
+                    <!-- 记录将动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 人脸识别弹窗 -->
+    <div class="modal" id="faceModal">
+        <div class="modal-content">
+            <h3>人脸识别</h3>
+            <div style="margin: 20px 0;">
+                <i class="fas fa-user-circle" style="font-size: 50px; color: #1976d2;"></i>
+            </div>
+            <button class="btn btn-primary" onclick="verifyFace()">开始验证</button>
+            <button class="btn btn-disabled" onclick="closeFaceModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 状态管理（修改3：工作时长改为2小时相关配置）
+        const state = {
+            locationVerified: false,
+            faceVerified: false,
+            signedIn: false,
+            signedOut: false,
+            signInTimestamp: null, // 签到时间戳（用于计算时长）
+            // 约定工作时段：每日08:30-10:30（共2小时）
+            workStart: { hour: 8, minute: 30 },
+            workEnd: { hour: 10, minute: 30 }, // 修改4：工作结束时间改为2小时后
+            records: [
+                // 修改5：模拟数据时长改为2小时相关
+                { date: "2025-09-15", signIn: "08:32", signOut: "10:32", workHours: "2小时0分", status: "正常" },
+                { date: "2025-09-14", signIn: "08:40", signOut: "", workHours: "0小时0分", status: "未签退" },
+                { date: "2025-09-13", signIn: "08:30", signOut: "10:25", workHours: "1小时55分", status: "时长不足" }
+            ]
+        };
+
+        // 初始化
+        function init() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            renderRecords();
+        }
+
+        // 更新时间+时段判断+剩余时长计算（逻辑不变，基于修改后的workEnd自动适配2小时）
+        function updateTime() {
+            const now = new Date();
+            const currentTimeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('currentTime').textContent = currentTimeStr;
+
+            // 1. 计算剩余工作时长（已签到时）
+            let remainingTimeStr = "00:00";
+            if (state.signedIn && !state.signedOut) {
+                const workEndTime = new Date();
+                workEndTime.setHours(state.workEnd.hour, state.workEnd.minute, 0);
+                const timeDiff = workEndTime - now;
+
+                if (timeDiff > 0) {
+                    const remainingHour = Math.floor(timeDiff / 3600000);
+                    const remainingMinute = Math.floor((timeDiff % 3600000) / 60000);
+                    remainingTimeStr = `${String(remainingHour).padStart(2, '0')}:${String(remainingMinute).padStart(2, '0')}`;
+                } else {
+                    remainingTimeStr = "00:00（可签退）";
+                }
+            } else if (!state.signedIn) {
+                remainingTimeStr = "未签到";
+            } else {
+                remainingTimeStr = "已签退";
+            }
+            document.getElementById('remainingTime').textContent = remainingTimeStr;
+
+            // 2. 检查按钮状态（结合验证状态+时段）
+            checkButtonStates(now);
+        }
+
+        // 定位验证（逻辑不变）
+        function checkLocation() {
+            document.getElementById('locationBtn').className = 'btn btn-disabled';
+            document.getElementById('locationBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> 定位中';
+            
+            // 模拟定位（实际项目对接浏览器定位API）
+            setTimeout(() => {
+                state.locationVerified = true;
+                document.getElementById('locationBtn').innerHTML = '<i class="fas fa-check"></i> 定位已验证';
+                document.getElementById('faceBtn').className = 'btn btn-primary';
+                document.getElementById('faceBtn').disabled = false;
+                showToast('定位验证成功，可进行人脸识别', 'success');
+            }, 1000);
+        }
+
+        // 人脸识别（逻辑不变）
+        function showFaceModal() {
+            document.getElementById('faceModal').classList.add('active');
+        }
+        function closeFaceModal() {
+            document.getElementById('faceModal').classList.remove('active');
+        }
+        function verifyFace() {
+            closeFaceModal();
+            document.getElementById('faceBtn').className = 'btn btn-disabled';
+            document.getElementById('faceBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> 验证中';
+            
+            // 模拟人脸识别
+            setTimeout(() => {
+                state.faceVerified = true;
+                document.getElementById('faceBtn').innerHTML = '<i class="fas fa-check"></i> 人脸已验证';
+                showToast('人脸识别成功，可在签到时段内打卡', 'success');
+                checkButtonStates(new Date()); // 重新检查按钮状态
+            }, 1000);
+        }
+
+        // 签到（修改6：提示信息中的工作时段改为2小时）
+        function signIn() {
+            const now = new Date();
+            const signInTimeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.signedIn = true;
+            state.signInTimestamp = now.getTime(); // 记录签到时间戳
+
+            // 更新状态显示
+            document.getElementById('signInStatus').innerHTML = 
+                `<span class="status-badge status-success">已签到（${signInTimeStr}）</span>`;
+            document.getElementById('signInBtn').className = 'btn btn-disabled';
+
+            // 添加今日记录
+            const today = now.toISOString().slice(0, 10);
+            state.records.unshift({
+                date: today,
+                signIn: signInTimeStr,
+                signOut: "",
+                workHours: "0小时0分",
+                status: "工作中"
+            });
+
+            // 修改7：提示信息中的工作时段改为2小时区间
+            showToast(`签到成功，今日工作时段：${state.workStart.hour}:${String(state.workStart.minute).padStart(2, '0')}-${state.workEnd.hour}:${String(state.workEnd.minute).padStart(2, '0')}`, 'success');
+            renderRecords();
+        }
+
+        // 签退（修改8：时长校验改为2小时）
+        function signOut() {
+            const now = new Date();
+            const signOutTimeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const twoHoursMs = 2 * 60 * 60 * 1000; // 修改9：4小时→2小时的毫秒数
+            const timeDiff = now.getTime() - state.signInTimestamp;
+
+            // 1. 校验工作时长是否满2小时（允许1分钟误差）
+            if (timeDiff < twoHoursMs - 60000) { // 修改10：4小时→2小时
+                const lackHour = Math.floor((twoHoursMs - timeDiff) / 3600000);
+                const lackMinute = Math.floor(((twoHoursMs - timeDiff) % 3600000) / 60000);
+                showToast(`工作时长不足2小时，还需${lackHour}小时${lackMinute}分钟`, 'warning'); // 修改11：提示改为2小时
+                return;
+            }
+
+            // 2. 时长足够，执行签退
+            state.signedOut = true;
+            // 计算实际工作时长
+            const workHour = Math.floor(timeDiff / 3600000);
+            const workMinute = Math.floor((timeDiff % 3600000) / 60000);
+            const workHoursStr = `${workHour}小时${workMinute}分`;
+
+            // 更新状态显示
+            document.getElementById('signOutStatus').innerHTML = 
+                `<span class="status-badge status-success">已签退（${signOutTimeStr}）</span>`;
+            document.getElementById('signOutBtn').className = 'btn btn-disabled';
+
+            // 更新今日记录
+            state.records[0].signOut = signOutTimeStr;
+            state.records[0].workHours = workHoursStr;
+            state.records[0].status = "正常";
+
+            showToast(`签退成功，今日工作时长：${workHoursStr}`, 'success');
+            renderRecords();
+        }
+
+        // 按钮状态控制（修改12：签退时段改为工作开始后2小时）
+        function checkButtonStates(now) {
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTotalMinute = currentHour * 60 + currentMinute;
+
+            // 签到时段：工作开始前15分钟 ~ 工作开始后30分钟（逻辑不变）
+            const signInStartMinute = state.workStart.hour * 60 + state.workStart.minute - 15;
+            const signInEndMinute = state.workStart.hour * 60 + state.workStart.minute + 30;
+            const inSignInTime = currentTotalMinute >= signInStartMinute && currentTotalMinute <= signInEndMinute;
+
+            // 签退时段：工作开始后2小时 ~ 工作结束后15分钟（修改13：4小时→2小时）
+            const signOutStartMinute = state.workStart.hour * 60 + state.workStart.minute + 120; // 2小时=120分钟
+            const signOutEndMinute = state.workEnd.hour * 60 + state.workEnd.minute + 15;
+            const inSignOutTime = currentTotalMinute >= signOutStartMinute && currentTotalMinute <= signOutEndMinute;
+
+            // 1. 签到按钮状态：未签到+双验证通过+在签到时段（逻辑不变）
+            if (!state.signedIn && state.locationVerified && state.faceVerified && inSignInTime) {
+                document.getElementById('signInBtn').className = 'btn btn-primary';
+                document.getElementById('signInBtn').disabled = false;
+            } else {
+                document.getElementById('signInBtn').className = 'btn btn-disabled';
+                document.getElementById('signInBtn').disabled = true;
+                // 提示非签到时段原因（逻辑不变）
+                if (!inSignInTime && !state.signedIn) {
+                    document.getElementById('signInStatus').innerHTML = 
+                        `<span class="status-badge status-warning">签到时段：${formatMinuteToTime(signInStartMinute)}~${formatMinuteToTime(signInEndMinute)}</span>`;
+                }
+            }
+
+            // 2. 签退按钮状态：已签到+未签退+在签退时段（逻辑不变）
+            if (state.signedIn && !state.signedOut && inSignOutTime) {
+                document.getElementById('signOutBtn').className = 'btn btn-primary';
+                document.getElementById('signOutBtn').disabled = false;
+            } else {
+                document.getElementById('signOutBtn').className = 'btn btn-disabled';
+                document.getElementById('signOutBtn').disabled = true;
+                // 提示非签退时段原因（逻辑不变，基于修改后的签退时段）
+                if (state.signedIn && !state.signedOut && !inSignOutTime) {
+                    document.getElementById('signOutStatus').innerHTML = 
+                        `<span class="status-badge status-warning">签退时段：${formatMinuteToTime(signOutStartMinute)}~${formatMinuteToTime(signOutEndMinute)}</span>`;
+                }
+            }
+        }
+
+        // 辅助函数：分钟数转时分格式（逻辑不变）
+        function formatMinuteToTime(totalMinute) {
+            const hour = Math.floor(totalMinute / 60);
+            const minute = totalMinute % 60;
+            return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+        }
+
+        // 渲染记录（逻辑不变，基于修改后的模拟数据显示2小时相关时长）
+        function renderRecords() {
+            const table = document.getElementById('recordTable');
+            table.innerHTML = '';
+            
+            state.records.forEach(record => {
+                let statusClass = 'status-pending';
+                if (record.status === '正常') statusClass = 'status-success';
+                if (record.status === '未签退') statusClass = 'status-error';
+                if (record.status === '时长不足') statusClass = 'status-warning';
+                if (record.status === '工作中') statusClass = 'status-pending';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.signIn || '-'}</td>
+                    <td>${record.signOut || '-'}</td>
+                    <td>${record.workHours}</td>
+                    <td><span class="status-badge ${statusClass}">${record.status}</span></td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // 提示框（逻辑不变）
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        // 初始化页面
+        window.onload = init;
+    </script>
+</body>
+</html>

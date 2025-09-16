@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>记录导出 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 70px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 70px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 40px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 15px;
+            font-size: 16px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .page-title {
+            padding: 20px 30px;
+            background-color: white;
+        }
+
+        .page-title h1 {
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .role-selector {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .role-option {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .role-option.active {
+            border-color: #1976d2;
+            background-color: #e3f2fd;
+        }
+
+        .role-option i {
+            font-size: 24px;
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary { 
+            background-color: #1976d2; 
+            color: white; 
+        }
+
+        .btn-secondary { 
+            background-color: #6c757d; 
+            color: white; 
+        }
+
+        .export-options {
+            margin-bottom: 20px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .option-item input {
+            margin-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-success { background-color: #e8f5e9; color: #2e7d32; }
+        .status-error { background-color: #f8d7da; color: #721c24; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+
+        .export-history {
+            margin-top: 30px;
+        }
+
+        .export-history h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+        }
+
+        .toast.show { display: block; }
+        .toast.success { background-color: #28a745; }
+        .toast.error { background-color: #dc3545; }
+        .toast.info { background-color: #17a2b8; }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学签到打卡.html">签到打卡</a>
+        <a href="./勤工助学签退打卡.html">签退打卡</a>
+        <a href="./勤工助学异常申诉.html">异常申诉</a>
+        <a href="./勤工助学记录导出.html" class="active">记录导出</a>
+    </div>
+    
+    <div class="page-title">
+        <h1>考勤记录导出</h1>
+    </div>
+    
+    <div class="container">
+        <!-- 角色选择卡片 -->
+        <div class="card">
+            <h3 style="margin-bottom: 15px;">选择导出角色</h3>
+            <div class="role-selector">
+                <div class="role-option active" onclick="selectRole('student')">
+                    <i class="fas fa-user-graduate"></i>
+                    <div>学生导出</div>
+                    <small style="color: #666;">导出个人考勤记录</small>
+                </div>
+                <div class="role-option" onclick="selectRole('unit')">
+                    <i class="fas fa-building"></i>
+                    <div>单位导出</div>
+                    <small style="color: #666;">导出本单位所有学生记录</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导出筛选条件 -->
+        <div class="card">
+            <h3 style="margin-bottom: 15px;">导出筛选条件</h3>
+            
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label for="startDate">开始日期</label>
+                    <input type="date" id="startDate" class="form-control">
+                </div>
+                <div class="filter-item">
+                    <label for="endDate">结束日期</label>
+                    <input type="date" id="endDate" class="form-control">
+                </div>
+                <div class="filter-item" id="studentFilterContainer" style="display: none;">
+                    <label for="studentFilter">学生筛选</label>
+                    <select id="studentFilter" class="form-control">
+                        <option value="all">所有学生</option>
+                        <option value="2021001">张三 (2021001)</option>
+                        <option value="2021002">李四 (2021002)</option>
+                        <option value="2021003">王五 (2021003)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="export-options">
+                <h4 style="margin-bottom: 10px;">导出内容选项</h4>
+                <div class="option-item">
+                    <input type="checkbox" id="includeSignIn" checked>
+                    <label for="includeSignIn">包含签到信息</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="includeSignOut" checked>
+                    <label for="includeSignOut">包含签退信息</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="includeHours" checked>
+                    <label for="includeHours">包含工作时长</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="includeStatus" checked>
+                    <label for="includeStatus">包含考勤状态</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="includeAppeal" checked>
+                    <label for="includeAppeal">包含申诉记录</label>
+                </div>
+            </div>
+
+            <div class="export-options">
+                <h4 style="margin-bottom: 10px;">导出格式</h4>
+                <div class="option-item">
+                    <input type="radio" id="formatCSV" name="format" checked>
+                    <label for="formatCSV">CSV格式(推荐,支持Excel打开)</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="formatExcel" name="format">
+                    <label for="formatExcel">Excel格式(.xlsx)</label>
+                </div>
+            </div>
+
+            <div>
+                <button class="btn btn-primary" id="exportBtn" onclick="exportRecords()">
+                    <i class="fas fa-download"></i> 导出记录
+                </button>
+                <button class="btn btn-secondary" onclick="previewRecords()">
+                    <i class="fas fa-eye"></i> 预览记录
+                </button>
+            </div>
+        </div>
+
+        <!-- 记录预览 -->
+        <div class="card" id="previewContainer" style="display: none;">
+            <h3 style="margin-bottom: 15px;">记录预览 <small style="font-size: 14px; color: #666;">（将导出以下内容）</small></h3>
+            <div id="previewContent">
+                <!-- 预览内容将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 导出历史 -->
+        <div class="card export-history">
+            <h3>导出历史</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>导出时间</th>
+                        <th>内容范围</th>
+                        <th>文件格式</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2025-09-10 15:30</td>
+                        <td>2025-09-01至2025-09-10</td>
+                        <td>CSV</td>
+                        <td><span class="status-badge status-success">成功</span></td>
+                        <td><a href="#" style="color: #1976d2;"><i class="fas fa-download"></i> 重新下载</a></td>
+                    </tr>
+                    <tr>
+                        <td>2025-09-01 09:15</td>
+                        <td>2025-08-01至2025-08-31</td>
+                        <td>Excel</td>
+                        <td><span class="status-badge status-success">成功</span></td>
+                        <td><a href="#" style="color: #1976d2;"><i class="fas fa-download"></i> 重新下载</a></td>
+                    </tr>
+                    <tr>
+                        <td>2025-08-25 16:40</td>
+                        <td>2025-08-20至2025-08-25</td>
+                        <td>CSV</td>
+                        <td><span class="status-badge status-error">失败</span></td>
+                        <td><a href="#" style="color: #1976d2;"><i class="fas fa-redo"></i> 重试</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 当前选择的角色
+        let currentRole = 'student';
+        
+        // 模拟考勤数据
+        const mockData = {
+            student: {
+                info: {
+                    id: '2021001',
+                    name: '张三',
+                    department: '计算机学院'
+                },
+                records: [
+                    { date: "2025-09-15", signIn: "08:32", signOut: "10:32", workHours: "2小时0分", status: "正常", appeal: "" },
+                    { date: "2025-09-14", signIn: "08:40", signOut: "", workHours: "0小时0分", status: "异常", appeal: "已申诉" },
+                    { date: "2025-09-13", signIn: "08:30", signOut: "10:25", workHours: "1小时55分", status: "时长不足", appeal: "" },
+                    { date: "2025-09-12", signIn: "08:35", signOut: "10:35", workHours: "2小时0分", status: "正常", appeal: "" },
+                    { date: "2025-09-11", signIn: "08:28", signOut: "10:30", workHours: "2小时2分", status: "正常", appeal: "" }
+                ]
+            },
+            unit: {
+                info: {
+                    name: '图书馆',
+                    department: '后勤保障处'
+                },
+                students: [
+                    { id: '2021001', name: '张三', department: '计算机学院' },
+                    { id: '2021002', name: '李四', department: '文学院' },
+                    { id: '2021003', name: '王五', department: '数学系' }
+                ],
+                records: [
+                    // 张三的记录
+                    { studentId: '2021001', studentName: '张三', date: "2025-09-15", signIn: "08:32", signOut: "10:32", workHours: "2小时0分", status: "正常" },
+                    { studentId: '2021001', studentName: '张三', date: "2025-09-14", signIn: "08:40", signOut: "", workHours: "0小时0分", status: "异常" },
+                    // 李四的记录
+                    { studentId: '2021002', studentName: '李四', date: "2025-09-15", signIn: "09:30", signOut: "11:30", workHours: "2小时0分", status: "正常" },
+                    { studentId: '2021002', studentName: '李四', date: "2025-09-13", signIn: "09:25", signOut: "11:25", workHours: "2小时0分", status: "正常" },
+                    // 王五的记录
+                    { studentId: '2021003', studentName: '王五', date: "2025-09-15", signIn: "14:30", signOut: "16:30", workHours: "2小时0分", status: "正常" },
+                    { studentId: '2021003', studentName: '王五', date: "2025-09-14", signIn: "14:35", signOut: "16:35", workHours: "2小时0分", status: "正常" }
+                ]
+            }
+        };
+
+        // 初始化页面
+        function init() {
+            // 设置默认日期范围为近一个月
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setMonth(startDate.getMonth() - 1);
+            
+            document.getElementById('startDate').value = formatDate(startDate);
+            document.getElementById('endDate').value = formatDate(endDate);
+        }
+
+        // 选择角色
+        function selectRole(role) {
+            currentRole = role;
+            
+            // 更新UI选中状态
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`.role-option[onclick="selectRole('${role}')"]`).classList.add('active');
+            
+            // 显示/隐藏学生筛选（仅单位角色需要）
+            if (role === 'unit') {
+                document.getElementById('studentFilterContainer').style.display = 'block';
+            } else {
+                document.getElementById('studentFilterContainer').style.display = 'none';
+            }
+            
+            // 隐藏预览
+            document.getElementById('previewContainer').style.display = 'none';
+        }
+
+        // 格式化日期为YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 预览记录
+        function previewRecords() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                showToast('请选择完整的日期范围', 'error');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                showToast('开始日期不能晚于结束日期', 'error');
+                return;
+            }
+            
+            // 根据角色获取对应数据
+            let records, tableHtml;
+            
+            if (currentRole === 'student') {
+                // 学生预览
+                records = mockData.student.records.filter(r => {
+                    return r.date >= startDate && r.date <= endDate;
+                });
+                
+                tableHtml = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                ${document.getElementById('includeSignIn').checked ? '<th>签到时间</th>' : ''}
+                                ${document.getElementById('includeSignOut').checked ? '<th>签退时间</th>' : ''}
+                                ${document.getElementById('includeHours').checked ? '<th>工作时长</th>' : ''}
+                                ${document.getElementById('includeStatus').checked ? '<th>状态</th>' : ''}
+                                ${document.getElementById('includeAppeal').checked ? '<th>申诉情况</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                records.forEach(record => {
+                    // 状态样式
+                    let statusClass = 'status-pending';
+                    if (record.status === '正常') statusClass = 'status-success';
+                    if (record.status === '异常' || record.status === '时长不足') statusClass = 'status-error';
+                    
+                    tableHtml += '<tr>';
+                    tableHtml += `<td>${record.date}</td>`;
+                    if (document.getElementById('includeSignIn').checked) {
+                        tableHtml += `<td>${record.signIn || '-'}</td>`;
+                    }
+                    if (document.getElementById('includeSignOut').checked) {
+                        tableHtml += `<td>${record.signOut || '-'}</td>`;
+                    }
+                    if (document.getElementById('includeHours').checked) {
+                        tableHtml += `<td>${record.workHours}</td>`;
+                    }
+                    if (document.getElementById('includeStatus').checked) {
+                        tableHtml += `<td><span class="status-badge ${statusClass}">${record.status}</span></td>`;
+                    }
+                    if (document.getElementById('includeAppeal').checked) {
+                        tableHtml += `<td>${record.appeal || '-'}</td>`;
+                    }
+                    tableHtml += '</tr>';
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                // 单位预览
+                let filteredRecords = mockData.unit.records.filter(r => {
+                    return r.date >= startDate && r.date <= endDate;
+                });
+                
+                // 学生筛选
+                const studentFilter = document.getElementById('studentFilter').value;
+                if (studentFilter !== 'all') {
+                    filteredRecords = filteredRecords.filter(r => r.studentId === studentFilter);
+                }
+                
+                tableHtml = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生姓名</th>
+                                <th>日期</th>
+                                ${document.getElementById('includeSignIn').checked ? '<th>签到时间</th>' : ''}
+                                ${document.getElementById('includeSignOut').checked ? '<th>签退时间</th>' : ''}
+                                ${document.getElementById('includeHours').checked ? '<th>工作时长</th>' : ''}
+                                ${document.getElementById('includeStatus').checked ? '<th>状态</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                filteredRecords.forEach(record => {
+                    // 状态样式
+                    let statusClass = 'status-pending';
+                    if (record.status === '正常') statusClass = 'status-success';
+                    if (record.status === '异常' || record.status === '时长不足') statusClass = 'status-error';
+                    
+                    tableHtml += '<tr>';
+                    tableHtml += `<td>${record.studentName}</td>`;
+                    tableHtml += `<td>${record.date}</td>`;
+                    if (document.getElementById('includeSignIn').checked) {
+                        tableHtml += `<td>${record.signIn || '-'}</td>`;
+                    }
+                    if (document.getElementById('includeSignOut').checked) {
+                        tableHtml += `<td>${record.signOut || '-'}</td>`;
+                    }
+                    if (document.getElementById('includeHours').checked) {
+                        tableHtml += `<td>${record.workHours}</td>`;
+                    }
+                    if (document.getElementById('includeStatus').checked) {
+                        tableHtml += `<td><span class="status-badge ${statusClass}">${record.status}</span></td>`;
+                    }
+                    tableHtml += '</tr>';
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            // 显示预览
+            document.getElementById('previewContent').innerHTML = tableHtml;
+            document.getElementById('previewContainer').style.display = 'block';
+            
+            // 滚动到预览区域
+            document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 导出记录
+        function exportRecords() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const format = document.getElementById('formatCSV').checked ? 'csv' : 'xlsx';
+            
+            if (!startDate || !endDate) {
+                showToast('请选择完整的日期范围', 'error');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                showToast('开始日期不能晚于结束日期', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            const exportBtn = document.getElementById('exportBtn');
+            const originalText = exportBtn.innerHTML;
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<div class="loading"></div> 正在导出...';
+            
+            // 模拟导出过程
+            setTimeout(() => {
+                // 构建导出数据
+                let data, headers, filename;
+                
+                if (currentRole === 'student') {
+                    // 学生导出
+                    data = mockData.student.records.filter(r => {
+                        return r.date >= startDate && r.date <= endDate;
+                    });
+                    
+                    headers = [];
+                    headers.push('日期');
+                    if (document.getElementById('includeSignIn').checked) headers.push('签到时间');
+                    if (document.getElementById('includeSignOut').checked) headers.push('签退时间');
+                    if (document.getElementById('includeHours').checked) headers.push('工作时长');
+                    if (document.getElementById('includeStatus').checked) headers.push('状态');
+                    if (document.getElementById('includeAppeal').checked) headers.push('申诉情况');
+                    
+                    filename = `个人考勤记录_${startDate}_to_${endDate}.${format}`;
+                } else {
+                    // 单位导出
+                    data = mockData.unit.records.filter(r => {
+                        return r.date >= startDate && r.date <= endDate;
+                    });
+                    
+                    // 学生筛选
+                    const studentFilter = document.getElementById('studentFilter').value;
+                    if (studentFilter !== 'all') {
+                        data = data.filter(r => r.studentId === studentFilter);
+                    }
+                    
+                    headers = ['学生姓名', '日期'];
+                    if (document.getElementById('includeSignIn').checked) headers.push('签到时间');
+                    if (document.getElementById('includeSignOut').checked) headers.push('签退时间');
+                    if (document.getElementById('includeHours').checked) headers.push('工作时长');
+                    if (document.getElementById('includeStatus').checked) headers.push('状态');
+                    
+                    filename = `单位考勤记录_${startDate}_to_${endDate}.${format}`;
+                }
+                
+                // 生成CSV并下载（实际项目中Excel格式需要使用库如SheetJS）
+                if (format === 'csv') {
+                    exportCSV(headers, data, filename);
+                } else {
+                    // 模拟Excel导出
+                    showToast('Excel格式导出功能已触发', 'info');
+                    // 实际项目中这里应该使用库来生成Excel文件
+                    const link = document.createElement('a');
+                    link.href = '#';
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+                
+                // 恢复按钮状态
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = originalText;
+                
+                showToast(`记录导出成功，共导出 ${data.length} 条记录`, 'success');
+                
+            }, 1500);
+        }
+
+        // 导出CSV文件
+        function exportCSV(headers, data, filename) {
+            // 构建CSV内容
+            let csvContent = headers.join(',') + '\n';
+            
+            data.forEach(record => {
+                let row = [];
+                
+                if (currentRole === 'student') {
+                    row.push(record.date);
+                    if (document.getElementById('includeSignIn').checked) row.push(record.signIn || '');
+                    if (document.getElementById('includeSignOut').checked) row.push(record.signOut || '');
+                    if (document.getElementById('includeHours').checked) row.push(record.workHours);
+                    if (document.getElementById('includeStatus').checked) row.push(record.status);
+                    if (document.getElementById('includeAppeal').checked) row.push(record.appeal || '');
+                } else {
+                    row.push(record.studentName);
+                    row.push(record.date);
+                    if (document.getElementById('includeSignIn').checked) row.push(record.signIn || '');
+                    if (document.getElementById('includeSignOut').checked) row.push(record.signOut || '');
+                    if (document.getElementById('includeHours').checked) row.push(record.workHours);
+                    if (document.getElementById('includeStatus').checked) row.push(record.status);
+                }
+                
+                // 处理包含逗号的内容
+                row = row.map(cell => {
+                    return cell.includes(',') ? `"${cell}"` : cell;
+                });
+                
+                csvContent += row.join(',') + '\n';
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 提示框
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        // 初始化页面
+        window.onload = init;
+    </script>
+</body>
+</html>

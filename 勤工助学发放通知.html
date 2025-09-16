@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>薪资发放通知 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 36px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 12px;
+            font-size: 14px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 i {
+            margin-right: 8px;
+            color: #1976d2;
+        }
+
+        /* 通知状态标签 */
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .status-normal {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-delayed {
+            background-color: #fff8e1;
+            color: #ff8f00;
+        }
+
+        .status-arrived {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        /* 最新通知样式 */
+        .latest-notice {
+            border-left: 4px solid #1976d2;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 15px;
+        }
+
+        .notice-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .notice-label {
+            color: #666;
+            min-width: 80px;
+        }
+
+        .notice-value {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .delay-reason {
+            margin-top: 10px;
+            padding: 8px;
+            background-color: #fff8e1;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #ff8f00;
+            display: none;
+        }
+
+        .delay-reason.show {
+            display: block;
+        }
+
+        /* 历史通知表格 */
+        .notice-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .notice-table th, .notice-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .notice-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        /* 按钮样式 */
+        .btn-detail {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            font-size: 13px;
+            background-color: #28a745;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学薪资核算.html">薪资核算</a>
+        <a href="./勤工助学查看明细.html">查看明细</a>
+        <a href="./勤工助学发放通知.html" class="active">发放通知</a>
+        <a href="./勤工助学异议处理.html">异议处理</a>
+    </div>
+    
+    <div class="container">
+        <!-- 最新发放通知 -->
+        <div class="card">
+            <h3><i class="fas fa-bell"></i> 最新薪资发放通知</h3>
+            <div class="latest-notice" id="latestNotice">
+                <div class="notice-row">
+                    <span class="notice-label">通知月份</span>
+                    <span class="notice-value" id="latestMonth">2025年09月</span>
+                    <span class="status-tag status-delayed" id="latestStatus">延迟发放</span>
+                </div>
+                <div class="notice-row">
+                    <span class="notice-label">发放金额</span>
+                    <span class="notice-value" id="latestAmount">¥630.00</span>
+                </div>
+                <div class="notice-row">
+                    <span class="notice-label">原预计到账</span>
+                    <span class="notice-value" id="latestOriginalTime">2025年10月10日</span>
+                </div>
+                <div class="notice-row">
+                    <span class="notice-label">调整后到账</span>
+                    <span class="notice-value" id="latestAdjustTime">2025年10月15日</span>
+                </div>
+                <div class="notice-row">
+                    <span class="notice-label">发放说明</span>
+                    <span class="notice-value" id="latestDesc">薪资已完成核算，将按调整时间发放至绑定银行卡</span>
+                </div>
+                <!-- 延迟原因（默认隐藏，状态为延迟时显示） -->
+                <div class="delay-reason show" id="latestDelayReason">
+                    <i class="fas fa-info-circle"></i> 延迟原因：本月财务系统升级，薪资结算流程延长，预计延迟5个工作日到账，给您带来不便敬请谅解。
+                </div>
+                <button class="btn-detail" onclick="showAllNotices()">查看全部历史通知</button>
+            </div>
+        </div>
+
+        <!-- 历史发放通知（默认隐藏，点击查看后显示） -->
+        <div class="card" id="historyNotices" style="display: none;">
+            <h3><i class="fas fa-history"></i> 历史薪资发放通知</h3>
+            <table class="notice-table">
+                <thead>
+                    <tr>
+                        <th>通知月份</th>
+                        <th>发放金额</th>
+                        <th>到账时间</th>
+                        <th>通知状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="noticeList">
+                    <!-- 历史通知动态生成 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 通知详情弹窗（默认隐藏） -->
+        <div class="card" id="noticeDetail" style="display: none;">
+            <h3><i class="fas fa-file-alt"></i> 通知详情</h3>
+            <div class="notice-row">
+                <span class="notice-label">通知月份</span>
+                <span class="notice-value" id="detailMonth">2025年08月</span>
+            </div>
+            <div class="notice-row">
+                <span class="notice-label">发放金额</span>
+                <span class="notice-value" id="detailAmount">¥588.00</span>
+            </div>
+            <div class="notice-row">
+                <span class="notice-label">预计到账时间</span>
+                <span class="notice-value" id="detailArriveTime">2025年09月10日</span>
+            </div>
+            <div class="notice-row">
+                <span class="notice-label">实际到账时间</span>
+                <span class="notice-value" id="detailActualTime">2025年09月09日</span>
+            </div>
+            <div class="notice-row">
+                <span class="notice-label">通知状态</span>
+                <span class="notice-value" id="detailStatus"><span class="status-tag status-arrived">已到账</span></span>
+            </div>
+            <div class="notice-row">
+                <span class="notice-label">发放说明</span>
+                <span class="notice-value" id="detailDesc">本月薪资已完成核算，将发放至您绑定的中国银行卡（尾号4567），请注意查收。</span>
+            </div>
+            <div class="delay-reason" id="detailDelayReason" style="display: none;">
+                <i class="fas fa-info-circle"></i> 延迟原因：[无延迟]
+            </div>
+            <button class="btn-detail" style="margin-top: 10px;" onclick="hideNoticeDetail()">关闭详情</button>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 模拟发放通知数据（包含正常/延迟/已到账状态）
+        const noticeData = [
+            {
+                month: "2025年09月",
+                amount: "¥630.00",
+                originalArriveTime: "2025年10月10日",
+                adjustArriveTime: "2025年10月15日",
+                actualArriveTime: "",
+                status: "延迟发放",
+                statusClass: "status-delayed",
+                desc: "薪资已完成核算，将按调整时间发放至绑定银行卡",
+                delayReason: "本月财务系统升级，薪资结算流程延长，预计延迟5个工作日到账，给您带来不便敬请谅解。"
+            },
+            {
+                month: "2025年08月",
+                amount: "¥588.00",
+                originalArriveTime: "2025年09月10日",
+                adjustArriveTime: "",
+                actualArriveTime: "2025年09月09日",
+                status: "已到账",
+                statusClass: "status-arrived",
+                desc: "本月薪资已完成核算，将发放至您绑定的中国银行卡（尾号4567），请注意查收。",
+                delayReason: ""
+            },
+            {
+                month: "2025年07月",
+                amount: "¥380.00",
+                originalArriveTime: "2025年08月10日",
+                adjustArriveTime: "",
+                actualArriveTime: "2025年08月10日",
+                status: "正常发放",
+                statusClass: "status-normal",
+                desc: "本月薪资已完成核算，将按时发放至绑定银行卡。",
+                delayReason: ""
+            },
+            {
+                month: "2025年06月",
+                amount: "¥630.00",
+                originalArriveTime: "2025年07月10日",
+                adjustArriveTime: "2025年07月12日",
+                actualArriveTime: "2025年07月12日",
+                status: "已到账（曾延迟）",
+                statusClass: "status-arrived",
+                desc: "本月薪资已完成核算，将按调整时间发放至绑定银行卡。",
+                delayReason: "月底节假日顺延，薪资发放时间调整至7月12日，实际已到账。"
+            }
+        ];
+
+        // 页面加载初始化：渲染最新通知
+        window.onload = function() {
+            renderLatestNotice();
+        };
+
+        // 渲染最新通知（取第一条数据）
+        function renderLatestNotice() {
+            const latest = noticeData[0];
+            document.getElementById('latestMonth').textContent = latest.month;
+            document.getElementById('latestAmount').textContent = latest.amount;
+            document.getElementById('latestOriginalTime').textContent = latest.originalArriveTime;
+            
+            // 处理延迟/正常状态的时间显示
+            if (latest.status === "延迟发放") {
+                document.getElementById('latestAdjustTime').textContent = latest.adjustArriveTime;
+                document.getElementById('latestDelayReason').classList.add('show');
+                document.getElementById('latestDelayReason').innerHTML = `<i class="fas fa-info-circle"></i> 延迟原因：${latest.delayReason}`;
+            } else {
+                document.getElementById('latestAdjustTime').textContent = latest.actualArriveTime || latest.originalArriveTime;
+                document.getElementById('latestDelayReason').classList.remove('show');
+            }
+            
+            document.getElementById('latestStatus').textContent = latest.status;
+            document.getElementById('latestStatus').className = `status-tag ${latest.statusClass}`;
+            document.getElementById('latestDesc').textContent = latest.desc;
+        }
+
+        // 显示全部历史通知
+        function showAllNotices() {
+            const noticeList = document.getElementById('noticeList');
+            noticeList.innerHTML = '';
+            
+            // 遍历历史数据（跳过第一条，已在最新通知显示）
+            noticeData.slice(1).forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.month}</td>
+                    <td>${item.amount}</td>
+                    <td>${item.actualArriveTime || (item.adjustArriveTime || item.originalArriveTime)}</td>
+                    <td><span class="status-tag ${item.statusClass}">${item.status}</span></td>
+                    <td><button class="btn-detail" onclick="showNoticeDetail(${index + 1})">查看详情</button></td>
+                `;
+                noticeList.appendChild(row);
+            });
+            
+            // 显示历史通知表格，隐藏详情弹窗
+            document.getElementById('historyNotices').style.display = 'block';
+            document.getElementById('noticeDetail').style.display = 'none';
+            showToast('已加载历史通知');
+        }
+
+        // 显示通知详情
+        function showNoticeDetail(index) {
+            const notice = noticeData[index];
+            document.getElementById('detailMonth').textContent = notice.month;
+            document.getElementById('detailAmount').textContent = notice.amount;
+            
+            // 处理时间显示：正常状态显示预计+实际，延迟状态显示调整+实际
+            if (notice.status.includes("延迟")) {
+                document.getElementById('detailArriveTime').textContent = `${notice.originalArriveTime}（调整为：${notice.adjustArriveTime}）`;
+                document.getElementById('detailDelayReason').style.display = 'block';
+                document.getElementById('detailDelayReason').innerHTML = `<i class="fas fa-info-circle"></i> 延迟原因：${notice.delayReason}`;
+            } else {
+                document.getElementById('detailArriveTime').textContent = notice.originalArriveTime;
+                document.getElementById('detailDelayReason').style.display = 'none';
+            }
+            
+            document.getElementById('detailActualTime').textContent = notice.actualArriveTime || "待到账";
+            document.getElementById('detailStatus').innerHTML = `<span class="status-tag ${notice.statusClass}">${notice.status}</span>`;
+            document.getElementById('detailDesc').textContent = notice.desc;
+            
+            // 显示详情弹窗，滚动到弹窗位置
+            document.getElementById('noticeDetail').style.display = 'block';
+            document.getElementById('noticeDetail').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 隐藏通知详情
+        function hideNoticeDetail() {
+            document.getElementById('noticeDetail').style.display = 'none';
+        }
+
+        // 提示框
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>

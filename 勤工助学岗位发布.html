@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/js/bootstrap.bundle.min.js"></script>
+    <title>岗位发布</title>
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color:#e9ecef;
+    }
+    .d1 {
+        width: 100%;
+        height: 70px;
+        background-color: #0d47a1;
+        color: white;
+        text-align: center;
+        line-height: 70px;
+        font-size: 26px;
+    }
+    .d2 {
+        width: 100%;
+        height: 40px;
+        background-color: aliceblue;
+        display: flex;
+        line-height: 40px;
+        font-size: 20px;
+    }
+    a {
+        text-decoration: none;
+        color: black;
+    }
+    a:hover {
+        color: aqua;
+        text-decoration: underline;
+    }
+    .d3 {
+        width: 100%;
+        height: 80px;
+        background-color: white;
+        display: flex;
+    }
+    .d4 {
+        margin:auto;
+        width: 1200px;
+        height: 800px;
+        /* border: 1px solid gray; */
+        /* 注释这一行区别好大 */
+        background-color: white;
+        border-radius: 10px;
+    }
+    .d4 div {
+        margin: 16px auto;
+        width: 80%;
+        /* border:1px solid gray ; */
+        /* height: 60px; */
+        justify-content:space-between;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+    .d4 div div {
+        width: 40%;
+        height: 60px;
+        flex-wrap: wrap;
+    }
+    .d4 input {
+        height: 34px;
+        width: 450px;
+    }
+    .d4 select {
+        height: 34px;
+        width: 450px;
+    }
+</style>
+<body>
+    <form action="./勤工助学主页.html" onsubmit="return judge()">
+    <div class="d1">勤工助学管理系统</div>
+    <div class="d2">
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学主页.html">首页</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位发布.html">岗位发布</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位编辑.html">岗位编辑</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位查询.html">岗位查询</a>
+        <div style="width: 40px;height: 40px;"></div>
+        <a href="./勤工助学岗位下架.html">岗位下架</a>
+    </div>
+    <div class="d3">
+        <div style="width: 80px;height: 80px;"></div>
+        <div>
+            <h1>发布新岗位</h1>
+            <p>请填写完整的岗位信息,提交后进入审核流程</p>
+        </div>
+    </div>
+    <div class="d4">
+        <div style="margin-top:60px ;">
+            <div>
+                岗位名称:<br>
+                <input type="text" placeholder="例如:图书馆助理(2-10个字)" id="name">
+            </div>
+            <div>
+                所属部门:<br>
+                <select>
+                    <option>请选择类型</option>
+                    <option>图书馆</option>
+                    <option>实验室</option>
+                    <option>办公室</option>
+                </select>
+            </div>
+        </div>
+        <div>
+            <div>
+                工作类型:<br>
+                <select>
+                    <option>请选择类型</option>
+                    <option>工作辅助</option>
+                    <option>卫生清理</option>
+                    <option>任务代理</option>
+                </select>
+            </div>
+            <div>
+                招聘人数:<br>
+                <input type="text" placeholder="请输入招聘人数" id="num">
+            </div>
+        </div>
+        <div>
+            <div>
+                薪资类型:<br>
+                <select>
+                    <option>请选择类型</option>
+                    <option>时薪</option>
+                </select>
+            </div>
+            <div>
+                薪资标准(元):<br>
+                <input type="text" placeholder="请输入薪资标准(10~18元)" id="mon">
+            </div>
+        </div>
+        <div>
+            <div>
+                起始日期:<br>
+                <input type="date">
+            </div>
+            <div>
+                截止日期:<br>
+                <input type="date">
+            </div>
+        </div>
+        <div>
+            <div>
+                工作周期(天/周):<br>
+                <select>
+                    <option>请选择类型</option>
+                    <option>1天</option>
+                    <option>2天</option>
+                    <option>3天</option>
+                    <option>4天</option>
+                    <option>5天</option>
+                    <option>6天</option>
+                    <option>7天</option>
+                </select>
+            </div>
+            <div>
+                每日工作时长(h):
+                <input type="text" id="hour" placeholder="请输入时间(1~3h)">
+            </div>
+        </div>
+        <div style="width: 1000px;">
+            工作要求:    
+            <textarea style="width: 100%;height: 100px;" id="req" placeholder="请输入工作要求:"></textarea>
+        </div>
+        <div style="width: 800px;height: 50px;display: flex;justify-content: space-between;">
+            <button type="submit" class="bnd btn-info" style="width: 200px;height:50px;border: none;border-radius: 5px;">提交</button>
+            <button type="reset" class="tnd btn-warning" style="width: 200px;height:50px;border: none;border-radius: 5px;">重置</button>
+            <button type="button" class="tnd btn-danger" style="width: 200px;height:50px;border: none;border-radius: 5px;" onclick="window.location.href='勤工助学主页.html'">退出</button>
+        </div>
+    </div>
+    </form>
+    <script>
+        function judge(){
+            flag=true;
+            n1=document.getElementById("name").value;
+            n1reg=/^.{2,10}$/
+            if(!n1reg.test(n1)){
+                alert("名称需要2~10个字")
+                flag=false;
+            }
+            n2=document.getElementById("num").value;
+            n2reg = /^[1-9]\d{0,2}$/;
+            if(!n2reg.test(n2)){
+                alert("招聘人数1~999人");
+                flag=false;
+            }
+            m=document.getElementById("mon").value;
+            mreg=/^[1]{1}[0-8]{1}$/
+            if(!mreg.test(m)){
+                alert("薪资在10—18元");
+                flag=false;
+            }
+            h=document.getElementById("hour").value;
+            hreg=/^[1-3]{1}$/
+            if(!hreg.test(h)){
+                alert("输入时间在1~3h");
+                flag=false;
+            }
+            r=document.getElementById("req").value;
+            rreg=/^.{50,2000}$/
+            if(!rreg.test(r)){
+                alert("字数输入太少或太多");
+                flag=false;
+            }
+            return flag;
+        }
+    </script>
+</body>
+</html>

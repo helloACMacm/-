@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>考勤统计 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 36px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 12px;
+            font-size: 14px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 i {
+            margin-right: 8px;
+            color: #1976d2;
+        }
+
+        /* 筛选区域 */
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #1976d2;
+            color: white;
+        }
+
+        /* 统计概览卡片 */
+        .stats-overview {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .increase {
+            color: #28a745;
+        }
+
+        .decrease {
+            color: #dc3545;
+        }
+
+        /* 图表容器 */
+        .charts-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            min-width: 300px;
+            height: 300px;
+            position: relative;
+        }
+
+        /* 数据表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            font-size: 13px;
+            background-color: #28a745;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学供需统计.html">供需统计</a>
+        <a href="./勤工助学考勤统计.html" class="active">考勤统计</a>
+        <a href="./勤工助学薪资统计.html">薪资统计</a>
+        <a href="./勤工助学活跃统计.html">活跃统计</a>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h3><i class="fas fa-clock"></i> 考勤情况统计分析</h3>
+            
+            <!-- 筛选区域：支持周期、年份、年级、专业、岗位类型多维度筛选 -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="statType">统计周期</label>
+                    <select id="statType" class="form-control">
+                        <option value="month">按月统计</option>
+                        <option value="quarter">按季度统计</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statYear">统计年份</label>
+                    <select id="statYear" class="form-control">
+                        <option value="2025">2025年</option>
+                        <option value="2024">2024年</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="grade">筛选年级</label>
+                    <select id="grade" class="form-control">
+                        <option value="all">全部年级</option>
+                        <option value="2022">2022级</option>
+                        <option value="2023">2023级</option>
+                        <option value="2024">2024级</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="major">筛选专业</label>
+                    <select id="major" class="form-control">
+                        <option value="all">全部专业</option>
+                        <option value="computer">计算机科学与技术</option>
+                        <option value="chinese">汉语言文学</option>
+                        <option value="math">数学与应用数学</option>
+                        <option value="english">英语</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="positionType">筛选岗位</label>
+                    <select id="positionType" class="form-control">
+                        <option value="all">全部岗位</option>
+                        <option value="basic">基础岗位</option>
+                        <option value="standard">标准岗位</option>
+                        <option value="special">特殊岗位</option>
+                    </select>
+                </div>
+                <div style="align-self: flex-end; margin-bottom: 10px;">
+                    <button class="btn" onclick="updateAttendanceStats()">
+                        <i class="fas fa-sync-alt"></i> 更新统计
+                    </button>
+                </div>
+            </div>
+
+            <!-- 核心统计概览：达标率、异常次数等关键指标 -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-title">总考勤人数</div>
+                    <div class="stat-value" id="totalAttendee">286</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期增长 5.2%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">达标人数</div>
+                    <div class="stat-value" id="qualifiedAttendee">248</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期增长 3.8%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">考勤达标率</div>
+                    <div class="stat-value" id="attendanceRate">86.7%</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期提升 1.2%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">总异常次数</div>
+                    <div class="stat-value" id="totalAbnormal">92</div>
+                    <div class="stat-change decrease">
+                        <i class="fas fa-arrow-down"></i> 较上期下降 8.3%
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可视化图表：多维度分析考勤情况 -->
+            <div class="charts-container">
+                <!-- 1. 考勤达标率趋势图 -->
+                <div class="chart-wrapper">
+                    <canvas id="rateTrendChart"></canvas>
+                </div>
+                <!-- 2. 各年级达标率对比图 -->
+                <div class="chart-wrapper">
+                    <canvas id="gradeRateChart"></canvas>
+                </div>
+                <!-- 3. 各岗位类型异常次数分布图 -->
+                <div class="chart-wrapper">
+                    <canvas id="positionAbnormalChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 详细数据表格：按筛选维度展示具体数据 -->
+            <div>
+                <h4 style="font-size:14px; margin:15px 0 10px; color:#2c3e50;">考勤详细统计数据</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>统计周期</th>
+                            <th>年级</th>
+                            <th>专业</th>
+                            <th>岗位类型</th>
+                            <th>考勤人数</th>
+                            <th>达标人数</th>
+                            <th>达标率</th>
+                            <th>异常次数</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <!-- 数据通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 图表实例存储
+        let rateTrendChart = null;
+        let gradeRateChart = null;
+        let positionAbnormalChart = null;
+
+        // 模拟考勤统计数据（多维度：周期、年级、专业、岗位）
+        const attendanceData = {
+            month: {
+                2025: [
+                    // 9月数据（默认显示）
+                    { period: "9月", grade: "2022", major: "computer", position: "standard", total: 45, qualified: 40, abnormal: 12, rate: 88.9 },
+                    { period: "9月", grade: "2022", major: "chinese", position: "basic", total: 38, qualified: 32, abnormal: 15, rate: 84.2 },
+                    { period: "9月", grade: "2023", major: "math", position: "special", total: 52, qualified: 43, abnormal: 22, rate: 82.7 },
+                    { period: "9月", grade: "2023", major: "english", position: "standard", total: 41, qualified: 37, abnormal: 10, rate: 90.2 },
+                    { period: "9月", grade: "2024", major: "computer", position: "basic", total: 65, qualified: 58, abnormal: 21, rate: 89.2 },
+                    { period: "9月", grade: "2024", major: "chinese", position: "standard", total: 45, qualified: 38, abnormal: 12, rate: 84.4 },
+                    // 10月数据
+                    { period: "10月", grade: "2022", major: "computer", position: "standard", total: 46, qualified: 42, abnormal: 10, rate: 91.3 },
+                    { period: "10月", grade: "2022", major: "chinese", position: "basic", total: 39, qualified: 35, abnormal: 12, rate: 89.7 },
+                    { period: "10月", grade: "2023", major: "math", position: "special", total: 53, qualified: 47, abnormal: 18, rate: 88.7 },
+                    { period: "10月", grade: "2023", major: "english", position: "standard", total: 42, qualified: 39, abnormal: 8, rate: 92.9 },
+                    { period: "10月", grade: "2024", major: "computer", position: "basic", total: 66, qualified: 61, abnormal: 15, rate: 92.4 },
+                    { period: "10月", grade: "2024", major: "chinese", position: "standard", total: 47, qualified: 43, abnormal: 9, rate: 91.5 }
+                ],
+                2024: [
+                    // 2024年数据（简化，仅支持筛选）
+                    { period: "9月", grade: "2022", major: "computer", position: "standard", total: 40, qualified: 33, abnormal: 18, rate: 82.5 },
+                    { period: "9月", grade: "2023", major: "math", position: "special", total: 48, qualified: 39, abnormal: 25, rate: 81.2 }
+                ]
+            },
+            quarter: {
+                2025: [
+                    { period: "Q3", grade: "2022", major: "all", position: "all", total: 83, qualified: 72, abnormal: 27, rate: 86.7 },
+                    { period: "Q3", grade: "2023", major: "all", position: "all", total: 93, qualified: 80, abnormal: 32, rate: 86.0 },
+                    { period: "Q3", grade: "2024", major: "all", position: "all", total: 110, qualified: 96, abnormal: 33, rate: 87.3 },
+                    { period: "Q4", grade: "2022", major: "all", position: "all", total: 85, qualified: 78, abnormal: 22, rate: 91.8 },
+                    { period: "Q4", grade: "2023", major: "all", position: "all", total: 95, qualified: 86, abnormal: 26, rate: 90.5 },
+                    { period: "Q4", grade: "2024", major: "all", position: "all", total: 113, qualified: 104, abnormal: 24, rate: 92.0 }
+                ]
+            }
+        };
+
+        // 页面加载初始化：默认显示2025年9月、全部维度的统计
+        window.onload = function() {
+            renderAttendanceStats('month', '2025', 'all', 'all', 'all');
+        };
+
+        // 更新考勤统计（筛选条件变化时触发）
+        function updateAttendanceStats() {
+            const statType = document.getElementById('statType').value;
+            const statYear = document.getElementById('statYear').value;
+            const grade = document.getElementById('grade').value;
+            const major = document.getElementById('major').value;
+            const positionType = document.getElementById('positionType').value;
+
+            // 显示加载提示
+            showToast('正在更新考勤统计数据...');
+            setTimeout(() => {
+                renderAttendanceStats(statType, statYear, grade, major, positionType);
+                showToast('考勤统计数据已更新');
+            }, 600);
+        }
+
+        // 渲染考勤统计（核心逻辑：筛选数据→更新概览→渲染图表→渲染表格）
+        function renderAttendanceStats(statType, year, grade, major, position) {
+            // 1. 筛选数据：按周期、年份、年级、专业、岗位过滤
+            const rawData = attendanceData[statType][year] || [];
+            const filteredData = rawData.filter(item => {
+                const gradeMatch = grade === 'all' || item.grade === grade;
+                const majorMatch = major === 'all' || item.major === major;
+                const positionMatch = position === 'all' || item.position === position;
+                return gradeMatch && majorMatch && positionMatch;
+            });
+
+            if (filteredData.length === 0) {
+                clearCharts();
+                document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="8" style="text-align:center; color:#666;">暂无匹配的考勤数据</td></tr>';
+                return;
+            }
+
+            // 2. 计算总概览数据
+            const totalAttendee = filteredData.reduce((sum, item) => sum + item.total, 0);
+            const qualifiedAttendee = filteredData.reduce((sum, item) => sum + item.qualified, 0);
+            const totalAbnormal = filteredData.reduce((sum, item) => sum + item.abnormal, 0);
+            const attendanceRate = ((qualifiedAttendee / totalAttendee) * 100).toFixed(1) + '%';
+
+            // 更新概览卡片
+            document.getElementById('totalAttendee').textContent = totalAttendee;
+            document.getElementById('qualifiedAttendee').textContent = qualifiedAttendee;
+            document.getElementById('attendanceRate').textContent = attendanceRate;
+            document.getElementById('totalAbnormal').textContent = totalAbnormal;
+
+            // 3. 渲染图表
+            renderRateTrendChart(statType, year, filteredData);
+            renderGradeRateChart(filteredData);
+            renderPositionAbnormalChart(filteredData);
+
+            // 4. 渲染详细表格
+            renderAttendanceTable(filteredData);
+        }
+
+        // 图表1：考勤达标率趋势图（按周期）
+        function renderRateTrendChart(statType, year, data) {
+            // 按周期分组计算平均达标率
+            const periodMap = {};
+            data.forEach(item => {
+                if (!periodMap[item.period]) {
+                    periodMap[item.period] = { total: 0, qualified: 0 };
+                }
+                periodMap[item.period].total += item.total;
+                periodMap[item.period].qualified += item.qualified;
+            });
+
+            const periods = Object.keys(periodMap);
+            const rates = periods.map(period => 
+                ((periodMap[period].qualified / periodMap[period].total) * 100).toFixed(1)
+            );
+
+            // 销毁旧图表
+            if (rateTrendChart) rateTrendChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('rateTrendChart').getContext('2d');
+            rateTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: periods,
+                    datasets: [{
+                        label: `考勤达标率(%)`,
+                        data: rates,
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderColor: 'rgba(33, 150, 243, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: 'rgba(33, 150, 243, 1)',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 70,
+                            max: 100,
+                            title: { display: true, text: '达标率(%)' }
+                        },
+                        x: { title: { display: true, text: statType === 'month' ? '月份' : '季度' } }
+                    },
+                    plugins: {
+                        title: { display: true, text: '考勤达标率趋势' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 图表2：各年级达标率对比图
+        function renderGradeRateChart(data) {
+            // 按年级分组计算平均达标率
+            const gradeMap = {};
+            data.forEach(item => {
+                if (!gradeMap[item.grade]) {
+                    gradeMap[item.grade] = { total: 0, qualified: 0 };
+                }
+                gradeMap[item.grade].total += item.total;
+                gradeMap[item.grade].qualified += item.qualified;
+            });
+
+            const grades = Object.keys(gradeMap).map(g => `${g}级`);
+            const rates = Object.values(gradeMap).map(g => 
+                ((g.qualified / g.total) * 100).toFixed(1)
+            );
+
+            // 销毁旧图表
+            if (gradeRateChart) gradeRateChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('gradeRateChart').getContext('2d');
+            gradeRateChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: grades,
+                    datasets: [{
+                        label: '年级达标率(%)',
+                        data: rates,
+                        backgroundColor: 'rgba(76, 175, 80, 0.6)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 70,
+                            max: 100,
+                            title: { display: true, text: '达标率(%)' }
+                        },
+                        x: { title: { display: true, text: '年级' } }
+                    },
+                    plugins: {
+                        title: { display: true, text: '各年级考勤达标率对比' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 图表3：各岗位类型异常次数分布图
+        function renderPositionAbnormalChart(data) {
+            // 按岗位分组计算总异常次数
+            const positionMap = { basic: 0, standard: 0, special: 0 };
+            data.forEach(item => {
+                if (positionMap.hasOwnProperty(item.position)) {
+                    positionMap[item.position] += item.abnormal;
+                }
+            });
+
+            const positions = {
+                basic: '基础岗位',
+                standard: '标准岗位',
+                special: '特殊岗位'
+            };
+            const positionLabels = Object.keys(positionMap).map(p => positions[p]);
+            const abnormalCounts = Object.values(positionMap);
+
+            // 销毁旧图表
+            if (positionAbnormalChart) positionAbnormalChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('positionAbnormalChart').getContext('2d');
+            positionAbnormalChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: positionLabels,
+                    datasets: [{
+                        data: abnormalCounts,
+                        backgroundColor: [
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: '各岗位类型异常次数分布' },
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1) + '%';
+                                    return `${context.label}: ${value}次 (${percentage})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 渲染详细数据表格
+        function renderAttendanceTable(data) {
+            const tableBody = document.getElementById('attendanceTableBody');
+            tableBody.innerHTML = '';
+
+            // 专业名称映射
+            const majorMap = {
+                computer: '计算机科学与技术',
+                chinese: '汉语言文学',
+                math: '数学与应用数学',
+                english: '英语',
+                all: '全部专业'
+            };
+            // 岗位名称映射
+            const positionMap = {
+                basic: '基础岗位',
+                standard: '标准岗位',
+                special: '特殊岗位',
+                all: '全部岗位'
+            };
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.period}</td>
+                    <td>${item.grade}级</td>
+                    <td>${majorMap[item.major]}</td>
+                    <td>${positionMap[item.position]}</td>
+                    <td>${item.total}</td>
+                    <td>${item.qualified}</td>
+                    <td>${item.rate}%</td>
+                    <td>${item.abnormal}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 清空所有图表（数据为空时调用）
+        function clearCharts() {
+            if (rateTrendChart) rateTrendChart.destroy();
+            if (gradeRateChart) gradeRateChart.destroy();
+            if (positionAbnormalChart) positionAbnormalChart.destroy();
+        }
+
+        // 提示框功能
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>

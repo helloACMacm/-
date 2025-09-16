@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.1/css/bootstrap.min.css" rel="stylesheet">
+    <title>岗位编辑 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #e9ecef;
+            color: #333;
+        }
+        .header {
+            width: 100%;
+            height: 70px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 70px;
+            font-size: 26px;
+        }
+        .nav-bar {
+            width: 100%;
+            height: 40px;
+            background-color: #e3f2fd;
+            display: flex;
+            line-height: 40px;
+            font-size: 16px;
+            padding: 0 20px;
+        }
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 15px;
+        }
+        .nav-bar a:hover {
+            color: #1976d2;
+            text-decoration: underline;
+        }
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+        .page-title {
+            padding: 20px 30px;
+            background-color: white;
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        .status-online {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .status-offline {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -15px 20px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 300px;
+            padding: 0 15px;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #424242;
+        }
+        .form-control {
+            width: 100%;
+            height: 38px;
+            padding: 6px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .form-control:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .core-field-marker {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1565c0;
+        }
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #f57c00;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .alert-box {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学岗位发布.html">岗位发布</a>
+        <a href="./勤工助学岗位编辑.html" class="active">岗位编辑</a>
+        <a href="./勤工助学岗位查询.html">岗位查询</a>
+        <a href="./勤工助学岗位下架.html">岗位下架</a>
+    </div>
+    
+    <div class="page-title">
+        <h1>编辑岗位信息 <span id="statusBadge" class="status-badge status-online">已上线</span></h1>
+        <p>根据岗位状态不同，可编辑的信息范围有所限制</p>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <div id="editAlert" class="alert-box alert-warning">
+                <strong>注意：</strong> 您修改了核心信息，提交后需要重新审核才能上线。
+            </div>
+            
+            <form id="jobEditForm" onsubmit="return validateForm()">
+                <input type="hidden" id="jobId" value="JOB20230512001">
+                <input type="hidden" id="isOnline" value="true">
+                <input type="hidden" id="coreFieldsChanged" value="false">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="jobTitle">岗位名称 <span class="core-field-marker">*</span></label>
+                        <input type="text" id="jobTitle" class="form-control core-field" placeholder="例如:图书馆助理" value="图书馆借阅区助理">
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">所属部门 <span class="core-field-marker">*</span></label>
+                        <select id="department" class="form-control core-field">
+                            <option value="library" selected>图书馆</option>
+                            <option value="laboratory">实验室</option>
+                            <option value="office">办公室</option>
+                            <option value="dormitory">宿舍管理中心</option>
+                        </select>
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workType">工作类型 <span class="core-field-marker">*</span></label>
+                        <select id="workType" class="form-control core-field">
+                            <option value="assistant" selected>工作辅助</option>
+                            <option value="cleaning">卫生清理</option>
+                            <option value="proxy">任务代理</option>
+                        </select>
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quota">招聘人数</label>
+                        <input type="number" id="quota" class="form-control non-core-field" min="1" max="100" value="5">
+                        <div class="form-hint">非核心信息，上线后可直接修改</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="salaryType">薪资类型 <span class="core-field-marker">*</span></label>
+                        <select id="salaryType" class="form-control core-field">
+                            <option value="hourly" selected>时薪</option>
+                            <option value="daily">日薪</option>
+                            <option value="monthly">月薪</option>
+                        </select>
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="salary">薪资标准(元) <span class="core-field-marker">*</span></label>
+                        <input type="number" id="salary" class="form-control core-field" min="1" step="0.5" value="15">
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">起始日期 <span class="core-field-marker">*</span></label>
+                        <input type="date" id="startDate" class="form-control core-field" value="2025-09-01">
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endDate">截止日期 <span class="core-field-marker">*</span></label>
+                        <input type="date" id="endDate" class="form-control core-field" value="2025-09-30">
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workDays">工作周期(天/周)</label>
+                        <select id="workDays" class="form-control non-core-field">
+                            <option value="1">1天</option>
+                            <option value="2">2天</option>
+                            <option value="3" selected>3天</option>
+                            <option value="4">4天</option>
+                            <option value="5">5天</option>
+                        </select>
+                        <div class="form-hint">非核心信息，上线后可直接修改</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="workHours">每日工作时长(h)</label>
+                        <input type="number" id="workHours" class="form-control non-core-field" min="1" max="12" step="0.5" value="2">
+                        <div class="form-hint">非核心信息，上线后可直接修改</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 100%;">
+                        <label for="requirements">工作要求 <span class="core-field-marker">*</span></label>
+                        <textarea id="requirements" class="form-control core-field">1. 负责图书整理和借阅登记；2. 保持借阅区整洁；3. 耐心解答读者咨询；4. 每周能保证3天工作时间。</textarea>
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 100%;">
+                        <label for="safetyPlan">安全保障方案 <span class="core-field-marker">*</span></label>
+                        <textarea id="safetyPlan" class="form-control core-field">1. 工作区域安装监控设备；2. 定期进行安全培训；3. 工作时间在正常营业时间内，不安排夜间工作；4. 配备应急联系电话。</textarea>
+                        <div class="form-hint">核心信息，上线后修改需重审</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contactPerson">联系人</label>
+                        <input type="text" id="contactPerson" class="form-control non-core-field" value="李老师">
+                        <div class="form-hint">非核心信息，上线后可直接修改</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactPhone">联系电话</label>
+                        <input type="tel" id="contactPhone" class="form-control non-core-field" value="13800138000">
+                        <div class="form-hint">非核心信息，上线后可直接修改</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-warning" onclick="window.location.href='./勤工助学主页.html'">取消</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">保存修改</button>
+                    <button type="submit" class="btn btn-danger" id="recheckBtn" style="display: none;">提交重审</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 存储原始值用于检测修改
+        const originalValues = {};
+        let isOnline = true;
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取岗位状态
+            isOnline = document.getElementById('isOnline').value === 'true';
+            
+            // 更新状态显示
+            updateStatusDisplay();
+            
+            // 存储核心字段原始值
+            document.querySelectorAll('.core-field').forEach(field => {
+                originalValues[field.id] = field.value;
+            });
+            
+            // 添加核心字段变化监听
+            document.querySelectorAll('.core-field').forEach(field => {
+                field.addEventListener('change', checkCoreFieldsChange);
+                field.addEventListener('input', checkCoreFieldsChange);
+            });
+            
+            // 根据岗位状态设置字段可编辑性
+            setFieldEditability();
+        });
+        
+        // 更新状态显示
+        function updateStatusDisplay() {
+            const statusBadge = document.getElementById('statusBadge');
+            if (isOnline) {
+                statusBadge.textContent = '已上线';
+                statusBadge.className = 'status-badge status-online';
+            } else {
+                statusBadge.textContent = '未上线';
+                statusBadge.className = 'status-badge status-offline';
+            }
+        }
+        
+        // 根据岗位状态设置字段可编辑性
+        function setFieldEditability() {
+            // 未上线时所有字段可编辑
+            if (!isOnline) {
+                document.querySelectorAll('input, select, textarea').forEach(field => {
+                    field.disabled = false;
+                });
+                return;
+            }
+            
+            // 已上线时限制核心字段编辑
+            document.querySelectorAll('.core-field').forEach(field => {
+                field.disabled = true;
+            });
+            
+            // 非核心字段可以编辑
+            document.querySelectorAll('.non-core-field').forEach(field => {
+                field.disabled = false;
+            });
+        }
+        
+        // 检查核心字段是否被修改
+        function checkCoreFieldsChange() {
+            let changed = false;
+            
+            // 只有已上线状态才需要检查
+            if (!isOnline) return;
+            
+            // 对比当前值和原始值
+            document.querySelectorAll('.core-field').forEach(field => {
+                if (field.value !== originalValues[field.id]) {
+                    changed = true;
+                }
+            });
+            
+            // 更新状态和按钮显示
+            document.getElementById('coreFieldsChanged').value = changed ? 'true' : 'false';
+            
+            if (changed) {
+                document.getElementById('editAlert').style.display = 'block';
+                document.getElementById('saveBtn').style.display = 'none';
+                document.getElementById('recheckBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('editAlert').style.display = 'none';
+                document.getElementById('saveBtn').style.display = 'inline-block';
+                document.getElementById('recheckBtn').style.display = 'none';
+            }
+        }
+        
+        // 表单验证
+        function validateForm() {
+            const coreFieldsChanged = document.getElementById('coreFieldsChanged').value === 'true';
+            const submitButton = document.activeElement;
+            
+            // 基本验证
+            if (!document.getElementById('jobTitle').value.trim()) {
+                alert('请输入岗位名称');
+                return false;
+            }
+            
+            if (!document.getElementById('quota').value || document.getElementById('quota').value < 1) {
+                alert('请输入有效的招聘人数');
+                return false;
+            }
+            
+            if (!document.getElementById('salary').value || document.getElementById('salary').value < 1) {
+                alert('请输入有效的薪资标准');
+                return false;
+            }
+            
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+            if (startDate >= endDate) {
+                alert('截止日期必须晚于起始日期');
+                return false;
+            }
+            
+            // 根据按钮类型执行不同操作
+            if (submitButton.id === 'saveBtn') {
+                // 保存修改
+                alert('岗位信息已更新！');
+                return true;
+            } else if (submitButton.id === 'recheckBtn') {
+                // 提交重审
+                if (confirm('您修改了核心信息，提交后将进入审核流程，审核通过前岗位将保持当前状态。确定提交吗？')) {
+                    alert('修改已提交审核，请等待审核结果！');
+                    return true;
+                }
+                return false;
+            }
+            
+            return false;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>薪资统计 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 36px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 12px;
+            font-size: 14px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 i {
+            margin-right: 8px;
+            color: #1976d2;
+        }
+
+        /* 筛选区域 */
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #1976d2;
+            color: white;
+        }
+
+        /* 统计概览卡片 */
+        .stats-overview {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 180px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-unit {
+            font-size: 14px;
+            color: #666;
+            margin-left: 4px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .increase {
+            color: #28a745;
+        }
+
+        .decrease {
+            color: #dc3545;
+        }
+
+        /* 图表容器 */
+        .charts-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            min-width: 300px;
+            height: 300px;
+            position: relative;
+        }
+
+        /* 数据表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            font-size: 13px;
+            background-color: #28a745;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学供需统计.html">供需统计</a>
+        <a href="./勤工助学考勤统计.html">考勤统计</a>
+        <a href="./勤工助学薪资统计.html" class="active">薪资统计</a>
+        <a href="./勤工助学活跃统计.html">活跃统计</a>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h3><i class="fas fa-money-bill-wave"></i> 薪资情况统计分析</h3>
+            
+            <!-- 筛选区域：周期、年份、岗位类型 -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="statType">统计周期</label>
+                    <select id="statType" class="form-control">
+                        <option value="month">按月统计</option>
+                        <option value="quarter">按季度统计</option>
+                        <option value="year">按年度统计</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statYear">统计年份</label>
+                    <select id="statYear" class="form-control">
+                        <option value="2025">2025年</option>
+                        <option value="2024">2024年</option>
+                        <option value="2023">2023年</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="positionType">筛选岗位</label>
+                    <select id="positionType" class="form-control">
+                        <option value="all">全部岗位</option>
+                        <option value="basic">基础岗位（10元/小时）</option>
+                        <option value="standard">标准岗位（14元/小时）</option>
+                        <option value="special">特殊岗位（18元/小时）</option>
+                    </select>
+                </div>
+                <div style="align-self: flex-end; margin-bottom: 10px;">
+                    <button class="btn" onclick="updateSalaryStats()">
+                        <i class="fas fa-sync-alt"></i> 更新统计
+                    </button>
+                </div>
+            </div>
+
+            <!-- 核心统计概览：总额、人均、准时率、发放次数 -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-title">薪资总额</div>
+                    <div class="stat-value" id="totalSalary">186,520</div>
+                    <div class="stat-unit">元</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期增长 12.3%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">发放人数</div>
+                    <div class="stat-value" id="totalPeople">286</div>
+                    <div class="stat-unit">人</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期增长 5.2%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">人均薪资</div>
+                    <div class="stat-value" id="avgSalary">652</div>
+                    <div class="stat-unit">元</div>
+                    <div class="stat-change increase">
+                        <i class="fas fa-arrow-up"></i> 较上期增长 6.8%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">发放准时率</div>
+                    <div class="stat-value" id="onTimeRate">92.5%</div>
+                    <div class="stat-change decrease">
+                        <i class="fas fa-arrow-down"></i> 较上期下降 1.7%
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可视化图表：4大核心分析维度 -->
+            <div class="charts-container">
+                <!-- 1. 薪资总额趋势图 -->
+                <div class="chart-wrapper">
+                    <canvas id="totalSalaryTrendChart"></canvas>
+                </div>
+                <!-- 2. 各岗位平均薪资对比图 -->
+                <div class="chart-wrapper">
+                    <canvas id="positionAvgSalaryChart"></canvas>
+                </div>
+                <!-- 3. 薪资区间分布饼图 -->
+                <div class="chart-wrapper">
+                    <canvas id="salaryRangeChart"></canvas>
+                </div>
+                <!-- 4. 发放准时率趋势图 -->
+                <div class="chart-wrapper">
+                    <canvas id="onTimeRateTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 详细数据表格：周期、岗位、总额、人数、人均、准时率 -->
+            <div>
+                <h4 style="font-size:14px; margin:15px 0 10px; color:#2c3e50;">薪资详细统计数据</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>统计周期</th>
+                            <th>岗位类型</th>
+                            <th>薪资总额（元）</th>
+                            <th>发放人数（人）</th>
+                            <th>人均薪资（元）</th>
+                            <th>发放次数（次）</th>
+                            <th>准时次数（次）</th>
+                            <th>发放准时率</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salaryTableBody">
+                        <!-- 数据通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 图表实例存储
+        let totalSalaryTrendChart = null;
+        let positionAvgSalaryChart = null;
+        let salaryRangeChart = null;
+        let onTimeRateTrendChart = null;
+
+        // 模拟薪资统计数据（多维度：周期、年份、岗位，含总额、人数、准时率）
+        const salaryData = {
+            month: {
+                2025: [
+                    // 9月数据
+                    { period: "9月", position: "basic", total: 52800, people: 96, avg: 550, totalTimes: 96, onTimeTimes: 89, onTimeRate: 92.7 },
+                    { period: "9月", position: "standard", total: 98600, people: 152, avg: 648, totalTimes: 152, onTimeTimes: 140, onTimeRate: 92.1 },
+                    { period: "9月", position: "special", total: 35120, people: 38, avg: 924, totalTimes: 38, onTimeTimes: 35, onTimeRate: 92.1 },
+                    // 10月数据
+                    { period: "10月", position: "basic", total: 54600, people: 98, avg: 557, totalTimes: 98, onTimeTimes: 90, onTimeRate: 91.8 },
+                    { period: "10月", position: "standard", total: 102400, people: 156, avg: 656, totalTimes: 156, onTimeTimes: 142, onTimeRate: 91.0 },
+                    { period: "10月", position: "special", total: 36800, people: 40, avg: 920, totalTimes: 40, onTimeTimes: 38, onTimeRate: 95.0 }
+                ],
+                2024: [
+                    { period: "9月", position: "basic", total: 48200, people: 88, avg: 548, totalTimes: 88, onTimeTimes: 85, onTimeRate: 96.6 },
+                    { period: "9月", position: "standard", total: 89500, people: 140, avg: 639, totalTimes: 140, onTimeTimes: 136, onTimeRate: 97.1 },
+                    { period: "9月", position: "special", total: 32400, people: 36, avg: 900, totalTimes: 36, onTimeTimes: 35, onTimeRate: 97.2 }
+                ]
+            },
+            quarter: {
+                2025: [
+                    { period: "Q3", position: "basic", total: 152400, people: 92, avg: 537, totalTimes: 288, onTimeTimes: 275, onTimeRate: 95.5 },
+                    { period: "Q3", position: "standard", total: 289200, people: 148, avg: 642, totalTimes: 444, onTimeTimes: 428, onTimeRate: 96.4 },
+                    { period: "Q3", position: "special", total: 102600, people: 36, avg: 911, totalTimes: 112, onTimeTimes: 108, onTimeRate: 96.4 },
+                    { period: "Q4", position: "basic", total: 162000, people: 96, avg: 562, totalTimes: 288, onTimeTimes: 265, onTimeRate: 92.0 },
+                    { period: "Q4", position: "standard", total: 303400, people: 152, avg: 660, totalTimes: 456, onTimeTimes: 422, onTimeRate: 92.5 },
+                    { period: "Q4", position: "special", total: 109600, people: 38, avg: 937, totalTimes: 114, onTimeTimes: 105, onTimeRate: 92.1 }
+                ]
+            },
+            year: {
+                2023: [
+                    { period: "2023", position: "basic", total: 586200, people: 85, avg: 521, totalTimes: 1128, onTimeTimes: 1082, onTimeRate: 95.9 },
+                    { period: "2023", position: "standard", total: 1025600, people: 135, avg: 620, totalTimes: 1654, onTimeTimes: 1598, onTimeRate: 96.6 },
+                    { period: "2023", position: "special", total: 378500, people: 32, avg: 922, totalTimes: 412, onTimeTimes: 400, onTimeRate: 97.1 }
+                ],
+                2024: [
+                    { period: "2024", position: "basic", total: 628500, people: 88, avg: 535, totalTimes: 1184, onTimeTimes: 1132, onTimeRate: 95.6 },
+                    { period: "2024", position: "standard", total: 1086400, people: 140, avg: 638, totalTimes: 1720, onTimeTimes: 1668, onTimeRate: 97.0 },
+                    { period: "2024", position: "special", total: 398200, people: 36, avg: 918, totalTimes: 434, onTimeTimes: 420, onTimeRate: 96.8 }
+                ],
+                2025: [
+                    { period: "2025", position: "basic", total: 468500, people: 96, avg: 548, totalTimes: 856, onTimeTimes: 798, onTimeRate: 93.2 },
+                    { period: "2025", position: "standard", total: 812600, people: 152, avg: 652, totalTimes: 1246, onTimeTimes: 1152, onTimeRate: 92.4 },
+                    { period: "2025", position: "special", total: 298600, people: 38, avg: 924, totalTimes: 322, onTimeTimes: 298, onTimeRate: 92.5 }
+                ]
+            }
+        };
+
+        // 薪资区间划分（用于分布统计）
+        const salaryRanges = [
+            { label: "300元以下", min: 0, max: 300 },
+            { label: "300-500元", min: 300, max: 500 },
+            { label: "500-800元", min: 500, max: 800 },
+            { label: "800-1000元", min: 800, max: 1000 },
+            { label: "1000元以上", min: 1000, max: Infinity }
+        ];
+
+        // 页面加载初始化：默认显示2025年9月、全部岗位统计
+        window.onload = function() {
+            renderSalaryStats('month', '2025', 'all');
+        };
+
+        // 更新薪资统计（筛选条件变化触发）
+        function updateSalaryStats() {
+            const statType = document.getElementById('statType').value;
+            const statYear = document.getElementById('statYear').value;
+            const positionType = document.getElementById('positionType').value;
+
+            // 显示加载提示
+            showToast('正在更新薪资统计数据...');
+            setTimeout(() => {
+                renderSalaryStats(statType, statYear, positionType);
+                showToast('薪资统计数据已更新');
+            }, 600);
+        }
+
+        // 渲染薪资统计（核心逻辑：筛选数据→更新概览→渲染图表→渲染表格）
+        function renderSalaryStats(statType, year, position) {
+            // 1. 筛选数据：按周期、年份、岗位过滤
+            const rawData = salaryData[statType][year] || [];
+            const filteredData = rawData.filter(item => 
+                position === 'all' || item.position === position
+            );
+
+            if (filteredData.length === 0) {
+                clearCharts();
+                document.getElementById('salaryTableBody').innerHTML = '<tr><td colspan="8" style="text-align:center; color:#666;">暂无匹配的薪资数据</td></tr>';
+                return;
+            }
+
+            // 2. 计算总概览数据
+            const totalSalary = filteredData.reduce((sum, item) => sum + item.total, 0);
+            const totalPeople = filteredData.reduce((sum, item) => sum + item.people, 0);
+            const avgSalary = totalPeople > 0 ? Math.round(totalSalary / totalPeople) : 0;
+            const totalTimes = filteredData.reduce((sum, item) => sum + item.totalTimes, 0);
+            const onTimeTimes = filteredData.reduce((sum, item) => sum + item.onTimeTimes, 0);
+            const onTimeRate = totalTimes > 0 ? (onTimeTimes / totalTimes * 100).toFixed(1) + '%' : '0.0%';
+
+            // 更新概览卡片
+            document.getElementById('totalSalary').textContent = formatNumber(totalSalary);
+            document.getElementById('totalPeople').textContent = totalPeople;
+            document.getElementById('avgSalary').textContent = avgSalary;
+            document.getElementById('onTimeRate').textContent = onTimeRate;
+
+            // 3. 渲染4个核心图表
+            renderTotalSalaryTrend(statType, year, filteredData);
+            renderPositionAvgSalary(filteredData);
+            renderSalaryRangeDistribution(filteredData);
+            renderOnTimeRateTrend(statType, year, filteredData);
+
+            // 4. 渲染详细表格
+            renderSalaryTable(filteredData);
+        }
+
+        // 图表1：薪资总额趋势图（按周期）
+        function renderTotalSalaryTrend(statType, year, data) {
+            // 按周期分组计算总额
+            const periodMap = {};
+            data.forEach(item => {
+                if (!periodMap[item.period]) periodMap[item.period] = 0;
+                periodMap[item.period] += item.total;
+            });
+
+            const periods = Object.keys(periodMap);
+            const totals = Object.values(periodMap).map(v => v / 1000); // 转为“千元”单位，图表更清晰
+
+            // 销毁旧图表
+            if (totalSalaryTrendChart) totalSalaryTrendChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('totalSalaryTrendChart').getContext('2d');
+            totalSalaryTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: periods,
+                    datasets: [{
+                        label: `薪资总额（千元）`,
+                        data: totals,
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderColor: 'rgba(33, 150, 243, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: 'rgba(33, 150, 243, 1)',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { title: { display: true, text: '薪资总额（千元）' } },
+                        x: { title: { display: true, text: statType === 'month' ? '月份' : statType === 'quarter' ? '季度' : '年份' } }
+                    },
+                    plugins: {
+                        title: { display: true, text: '薪资总额趋势' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 图表2：各岗位平均薪资对比图
+        function renderPositionAvgSalary(data) {
+            // 按岗位分组计算平均薪资
+            const positionMap = {};
+            data.forEach(item => {
+                if (!positionMap[item.position]) {
+                    positionMap[item.position] = { total: 0, people: 0 };
+                }
+                positionMap[item.position].total += item.total;
+                positionMap[item.position].people += item.people;
+            });
+
+            // 岗位名称映射
+            const positionLabels = {
+                basic: '基础岗位',
+                standard: '标准岗位',
+                special: '特殊岗位'
+            };
+            const positions = Object.keys(positionMap).map(p => positionLabels[p]);
+            const avgSalaries = Object.values(positionMap).map(p => 
+                p.people > 0 ? Math.round(p.total / p.people) : 0
+            );
+
+            // 销毁旧图表
+            if (positionAvgSalaryChart) positionAvgSalaryChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('positionAvgSalaryChart').getContext('2d');
+            positionAvgSalaryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: positions,
+                    datasets: [{
+                        label: '平均薪资（元）',
+                        data: avgSalaries,
+                        backgroundColor: [
+                            'rgba(255, 159, 64, 0.6)',
+                            'rgba(76, 175, 80, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: '平均薪资（元）' } 
+                        },
+                        x: { title: { display: true, text: '岗位类型' } }
+                    },
+                    plugins: {
+                        title: { display: true, text: '各岗位平均薪资对比' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 图表3：薪资区间分布饼图
+        function renderSalaryRangeDistribution(data) {
+            // 模拟“各薪资区间人数”（基于人均薪资和总人数推算）
+            const totalPeople = data.reduce((sum, item) => sum + item.people, 0);
+            const rangeCounts = salaryRanges.map(range => {
+                // 按岗位薪资特点分配人数比例（基础岗偏低、特殊岗偏高）
+                let ratio = 0;
+                if (data.some(item => item.position === 'basic')) ratio += 0.3; // 基础岗贡献30%低薪资
+                if (data.some(item => item.position === 'special')) ratio += 0.2; // 特殊岗贡献20%高薪资
+                
+                // 调整比例，确保总和为1
+                if (range.label === "300-500元" || range.label === "500-800元") ratio += 0.25;
+                if (range.label === "800-1000元" || range.label === "1000元以上") ratio += 0.1;
+                
+                return Math.round(totalPeople * ratio);
+            });
+
+            // 处理人数为0的区间（避免图表异常）
+            const validRanges = salaryRanges.filter((_, idx) => rangeCounts[idx] > 0);
+            const validCounts = rangeCounts.filter(c => c > 0);
+            const validLabels = validRanges.map(r => r.label);
+
+            // 销毁旧图表
+            if (salaryRangeChart) salaryRangeChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('salaryRangeChart').getContext('2d');
+            salaryRangeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: validLabels,
+                    datasets: [{
+                        data: validCounts,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(255, 205, 86, 0.7)',
+                            'rgba(76, 175, 80, 0.7)',
+                            'rgba(33, 150, 243, 0.7)'
+                        ],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: '薪资区间分布' },
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1) + '%';
+                                    return `${context.label}: ${value}人 (${percentage})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 图表4：发放准时率趋势图
+        function renderOnTimeRateTrend(statType, year, data) {
+            // 按周期分组计算准时率
+            const periodMap = {};
+            data.forEach(item => {
+                if (!periodMap[item.period]) {
+                    periodMap[item.period] = { total: 0, onTime: 0 };
+                }
+                periodMap[item.period].total += item.totalTimes;
+                periodMap[item.period].onTime += item.onTimeTimes;
+            });
+
+            const periods = Object.keys(periodMap);
+            const rates = periods.map(period => 
+                (periodMap[period].onTime / periodMap[period].total * 100).toFixed(1)
+            );
+
+            // 销毁旧图表
+            if (onTimeRateTrendChart) onTimeRateTrendChart.destroy();
+
+            // 创建新图表
+            const ctx = document.getElementById('onTimeRateTrendChart').getContext('2d');
+            onTimeRateTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: periods,
+                    datasets: [{
+                        label: '发放准时率(%)',
+                        data: rates,
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: 'rgba(76, 175, 80, 1)',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            min: 80,
+                            max: 100,
+                            title: { display: true, text: '发放准时率(%)' } 
+                        },
+                        x: { title: { display: true, text: statType === 'month' ? '月份' : statType === 'quarter' ? '季度' : '年份' } }
+                    },
+                    plugins: {
+                        title: { display: true, text: '发放准时率趋势' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 渲染详细数据表格
+        function renderSalaryTable(data) {
+            const tableBody = document.getElementById('salaryTableBody');
+            tableBody.innerHTML = '';
+
+            // 岗位名称映射
+            const positionLabels = {
+                basic: '基础岗位（10元/小时）',
+                standard: '标准岗位（14元/小时）',
+                special: '特殊岗位（18元/小时）'
+            };
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.period}</td>
+                    <td>${positionLabels[item.position]}</td>
+                    <td>${formatNumber(item.total)}</td>
+                    <td>${item.people}</td>
+                    <td>${item.avg}</td>
+                    <td>${item.totalTimes}</td>
+                    <td>${item.onTimeTimes}</td>
+                    <td>${item.onTimeRate}%</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 工具函数：数字格式化（千分位分隔）
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // 工具函数：清空所有图表
+        function clearCharts() {
+            if (totalSalaryTrendChart) totalSalaryTrendChart.destroy();
+            if (positionAvgSalaryChart) positionAvgSalaryChart.destroy();
+            if (salaryRangeChart) salaryRangeChart.destroy();
+            if (onTimeRateTrendChart) onTimeRateTrendChart.destroy();
+        }
+
+        // 提示框功能
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>

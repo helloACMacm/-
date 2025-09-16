@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>个人薪资明细 - 勤工助学系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #0d47a1;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            height: 36px;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #bdd7ee;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            margin: 0 12px;
+            font-size: 14px;
+        }
+
+        .nav-bar a.active {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #6c757d;
+            color: white;
+        }
+
+        /* 薪资构成样式 */
+        .salary-composition {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .salary-composition th, .salary-composition td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .salary-composition th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            width: 30%;
+        }
+
+        .salary-total {
+            font-weight: bold;
+            color: #1976d2;
+            font-size: 15px;
+        }
+
+        /* 考勤记录表格 */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .attendance-table th, .attendance-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .attendance-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        /* 状态标签 */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-normal {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-abnormal {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* 月度汇总 */
+        .monthly-summary {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .summary-item {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            font-size: 13px;
+            background-color: #28a745;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">勤工助学管理系统</div>
+    
+    <div class="nav-bar">
+        <a href="./勤工助学主页.html">首页</a>
+        <a href="./勤工助学薪资核算.html">薪资核算</a>
+        <a href="./勤工助学查看明细.html" class="active">个人薪资明细</a>
+        <a href="./勤工助学发放通知.html">发放通知</a>
+        <a href="./勤工助学异议处理.html">异议处理</a>
+    </div>
+    
+    <div class="container">
+        <!-- 筛选与汇总区 -->
+        <div class="card">
+            <h3>个人薪资与考勤明细</h3>
+            <div class="filter-bar">
+                <div class="filter-item">
+                    <label for="targetMonth">选择查询月份</label>
+                    <input type="month" id="targetMonth" class="form-control">
+                </div>
+                <div style="align-self: flex-end; margin-bottom: 10px;">
+                    <button class="btn" onclick="loadSalaryDetail()">
+                        <i class="fas fa-search"></i> 查看明细
+                    </button>
+                </div>
+            </div>
+
+            <!-- 月度考勤汇总 -->
+            <div class="monthly-summary" id="attendanceSummary" style="display: none;">
+                <div class="summary-item">
+                    <div class="summary-label">总工作天数</div>
+                    <div class="summary-value" id="totalWorkDays">0天</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">总工作时长</div>
+                    <div class="summary-value" id="totalWorkHours">0小时</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">正常考勤次数</div>
+                    <div class="summary-value" id="normalCount">0次</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">异常考勤次数</div>
+                    <div class="summary-value" id="abnormalCount">0次</div>
+                </div>
+            </div>
+
+            <!-- 薪资构成明细 -->
+            <div id="salaryDetail" style="display: none;">
+                <h4 style="font-size:14px; margin-bottom:8px; color:#2c3e50;">薪资构成明细</h4>
+                <table class="salary-composition">
+                    <tr>
+                        <th>薪资项目</th>
+                        <th>计算依据</th>
+                        <th>金额（元）</th>
+                    </tr>
+                    <tr>
+                        <td>基础薪资</td>
+                        <td id="baseSalaryDesc">总工作时长 × 时薪标准（14元/小时）</td>
+                        <td id="baseSalary">0.00</td>
+                    </tr>
+                    <tr>
+                        <td>全勤补贴</td>
+                        <td id="allowanceDesc">无异常考勤可获得50元全勤奖</td>
+                        <td id="allowance">0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="salary-total">实发金额</td>
+                        <td class="salary-total">-</td>
+                        <td id="netSalary" class="salary-total">0.00</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 关联考勤记录 -->
+        <div class="card" id="attendanceRecord" style="display: none;">
+            <h3>关联考勤记录</h3>
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>签到时间</th>
+                        <th>签退时间</th>
+                        <th>工作时长（小时）</th>
+                        <th>考勤状态</th>
+                        <th>当日基础薪资（元）</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceList">
+                    <!-- 考勤记录动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 固定配置：时薪标准、全勤补贴
+        const HOURLY_RATE = 14; // 时薪14元
+        const FULL_ATTENDANCE_ALLOWANCE = 50; // 全勤补贴50元
+
+        // 初始化：默认选中当前月
+        window.onload = function() {
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}`;
+            document.getElementById('targetMonth').value = currentMonth;
+        };
+
+        // 加载薪资与考勤明细
+        function loadSalaryDetail() {
+            const month = document.getElementById('targetMonth').value;
+            if (!month) {
+                showToast('请选择查询月份');
+                return;
+            }
+
+            // 1. 生成模拟考勤数据（关联薪资计算）
+            const attendanceData = generateAttendanceData(month);
+            // 2. 计算薪资构成
+            const salaryData = calculateSalary(attendanceData);
+            // 3. 渲染页面
+            renderPage(attendanceData, salaryData, month);
+
+            showToast('明细加载完成');
+        }
+
+        // 生成模拟考勤数据
+        function generateAttendanceData(month) {
+            const [year, monthStr] = month.split('-');
+            const monthNum = parseInt(monthStr);
+            const maxDay = new Date(year, monthNum, 0).getDate(); // 当月最大天数
+            const workDays = 22; // 每月默认工作22天
+            const data = [];
+
+            // 生成工作日期（1-22日，避开无效日期）
+            for (let day = 1; day <= Math.min(workDays, maxDay); day++) {
+                const date = `${year}-${monthStr}-${day.toString().padStart(2, '0')}`;
+                // 随机生成考勤状态（80%正常，20%异常）
+                const isNormal = Math.random() > 0.2;
+
+                let signIn, signOut, workHours, status, statusClass, daySalary;
+                if (isNormal) {
+                    // 正常考勤：8:30-10:30（2小时）
+                    signIn = `08:${(25 + Math.floor(Math.random() * 10)).toString().padStart(2, '0')}`; // 8:25-8:35
+                    signOut = `10:${(25 + Math.floor(Math.random() * 10)).toString().padStart(2, '0')}`; // 10:25-10:35
+                    workHours = 2;
+                    status = '正常';
+                    statusClass = 'status-normal';
+                } else {
+                    // 异常考勤：时长不足1.5小时
+                    signIn = `08:${(25 + Math.floor(Math.random() * 10)).toString().padStart(2, '0')}`;
+                    signOut = `10:${(0 + Math.floor(Math.random() * 10)).toString().padStart(2, '0')}`; // 10:00-10:10
+                    workHours = 1.5;
+                    status = '时长不足';
+                    statusClass = 'status-abnormal';
+                }
+                // 计算当日基础薪资
+                daySalary = (workHours * HOURLY_RATE).toFixed(2);
+
+                data.push({
+                    date, signIn, signOut, workHours, status, statusClass, daySalary
+                });
+            }
+
+            return data;
+        }
+
+        // 计算薪资构成
+        function calculateSalary(attendanceData) {
+            // 总工作时长
+            const totalHours = attendanceData.reduce((sum, item) => sum + item.workHours, 0).toFixed(1);
+            // 基础薪资
+            const baseSalary = (totalHours * HOURLY_RATE).toFixed(2);
+            // 异常考勤次数
+            const abnormalCount = attendanceData.filter(item => item.statusClass === 'status-abnormal').length;
+            // 全勤补贴（无异常则有）
+            const allowance = abnormalCount === 0 ? FULL_ATTENDANCE_ALLOWANCE.toFixed(2) : '0.00';
+            // 实发金额
+            const netSalary = (parseFloat(baseSalary) + parseFloat(allowance)).toFixed(2);
+
+            return {
+                totalHours, baseSalary, allowance, netSalary, abnormalCount
+            };
+        }
+
+        // 渲染页面
+        function renderPage(attendanceData, salaryData, month) {
+            // 1. 渲染月度考勤汇总
+            const totalWorkDays = attendanceData.length;
+            const normalCount = totalWorkDays - salaryData.abnormalCount;
+            document.getElementById('totalWorkDays').textContent = `${totalWorkDays}天`;
+            document.getElementById('totalWorkHours').textContent = `${salaryData.totalHours}小时`;
+            document.getElementById('normalCount').textContent = `${normalCount}次`;
+            document.getElementById('abnormalCount').textContent = `${salaryData.abnormalCount}次`;
+            document.getElementById('attendanceSummary').style.display = 'flex';
+
+            // 2. 渲染薪资构成
+            document.getElementById('baseSalaryDesc').textContent = `${salaryData.totalHours}小时 × ${HOURLY_RATE}元/小时`;
+            document.getElementById('baseSalary').textContent = salaryData.baseSalary;
+            document.getElementById('allowanceDesc').textContent = salaryData.abnormalCount === 0 
+                ? '无异常考勤，获得全勤补贴' 
+                : '存在异常考勤，无全勤补贴';
+            document.getElementById('allowance').textContent = salaryData.allowance;
+            document.getElementById('netSalary').textContent = salaryData.netSalary;
+            document.getElementById('salaryDetail').style.display = 'block';
+
+            // 3. 渲染关联考勤记录
+            const attendanceList = document.getElementById('attendanceList');
+            attendanceList.innerHTML = attendanceData.map(item => `
+                <tr>
+                    <td>${item.date}</td>
+                    <td>${item.signIn}</td>
+                    <td>${item.signOut}</td>
+                    <td>${item.workHours}</td>
+                    <td><span class="status-tag ${item.statusClass}">${item.status}</span></td>
+                    <td>${item.daySalary}</td>
+                </tr>
+            `).join('');
+            document.getElementById('attendanceRecord').style.display = 'block';
+        }
+
+        // 提示框
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>
